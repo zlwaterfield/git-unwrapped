@@ -1,0 +1,53 @@
+{
+  "name": "git-wrapped",
+  "version": "0.1.0",
+  "description": "Your year in git, wrapped: a terminal story, an explorable web page and shareable cards.",
+  "type": "module",
+  "bin": {
+    "git-wrapped": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "assets"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsx src/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "checks": "pnpm typecheck && pnpm test && pnpm build"
+  },
+  "keywords": [
+    "git",
+    "wrapped",
+    "year-in-review",
+    "cli",
+    "github",
+    "stats"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "@resvg/resvg-js": "^2.6.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.28.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rove-travel/git-wrapped.git"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
