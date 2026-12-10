@@ -45,8 +45,8 @@ const banner = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H
 <g transform="translate(110 50) scale(1.85)">${mark()}</g>
 ${text(470, 196, 'git', 92, '#8b949e', 800)}${text(470 + 4 * 55.2, 196, 'wrapped', 92, '#39d353', 800)}
 ${text(474, 248, 'Yep, another Wrapped. This one is yours.', 26, '#c9d1d9')}
-<rect x="472" y="282" width="356" height="54" rx="10" fill="#161b22" stroke="#30363d"/>
-${text(494, 317, '<tspan fill="#7ee787">$</tspan> npx git-wrapped', 24, '#f0f6fc', 700)}
+<rect x="472" y="282" width="500" height="54" rx="10" fill="#161b22" stroke="#30363d"/>
+${text(494, 317, '<tspan fill="#7ee787">$</tspan> npx @zlwaterfield/git-wrapped', 24, '#f0f6fc', 700)}
 </svg>`;
 
 writeFileSync('docs/images/logo.svg', `${logo}\n`);

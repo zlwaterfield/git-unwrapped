@@ -26,8 +26,8 @@ const HELP = `
 ${bold('git wrapped')} — your year in git, wrapped.
 
 ${bold('Usage')}
-  npx git-wrapped [options]        run it inside a repo, or point it at a folder of repos
-  git wrapped [options]            the same, once installed with npm i -g git-wrapped
+  npx @zlwaterfield/git-wrapped [options]        run it inside a repo, or point it at a folder of repos
+  git wrapped [options]            the same, once installed with npm i -g @zlwaterfield/git-wrapped
   git wrapped login                save an Anthropic API key so Claude can write your story
   git wrapped logout               delete the saved key
 
@@ -268,7 +268,7 @@ async function main() {
   const repos = root ? [root] : findRepos(args.path ?? cwd);
   if (repos.length === 0) {
     console.error(
-      `${bold('No git repos found here.')}\nRun it inside a repo, or point it at a folder that holds your repos:\n\n  ${c.green('npx git-wrapped --path ~/code')}\n`,
+      `${bold('No git repos found here.')}\nRun it inside a repo, or point it at a folder that holds your repos:\n\n  ${c.green('npx @zlwaterfield/git-wrapped --path ~/code')}\n`,
     );
     process.exit(1);
   }
@@ -295,7 +295,7 @@ async function main() {
     const top = repos[0] ? await topAuthors(repos[0], year) : [];
     if (top.length) {
       console.error(`\nTop authors in ${repos[0]}:\n${top.map((t) => `  ${t}`).join('\n')}`);
-      console.error(`\nIf one of these is you, run: ${c.green('npx git-wrapped --author "<email or name>"')}`);
+      console.error(`\nIf one of these is you, run: ${c.green('npx @zlwaterfield/git-wrapped --author "<email or name>"')}`);
     }
     process.exit(1);
   }
