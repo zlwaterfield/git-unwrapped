@@ -249,7 +249,7 @@ add('log','search','zsh — log','git log --grep',`
 if(D.cards.length){
   add('share','share','zsh — share','git push origin wrapped',`
 <h2>Share it.</h2>
-<p class="dim">Download a card and post it with #gitwrapped. These were saved next to this page, too.</p>
+<p class="dim">Download a card and post it. These were saved next to this page, too.</p>
 <div class="cards">${D.cards.filter(c=>!c.includes('carousel')).map(c=>`<a href="${esc(c)}" download><img src="${esc(c)}" alt="git wrapped share card" loading="lazy"></a>`).join('')}</div>
 <p class="dim" style="margin-top:22px"># carousel for X, LinkedIn and Instagram: post all four together</p>
 <div class="cards carousel">${D.cards.filter(c=>c.includes('carousel')).map(c=>`<a href="${esc(c)}" download><img src="${esc(c)}" alt="git wrapped carousel slide" loading="lazy"></a>`).join('')}</div>

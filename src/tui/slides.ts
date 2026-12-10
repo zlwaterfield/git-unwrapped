@@ -374,7 +374,7 @@ const outro: Slide = {
       ...out.cards.map((p, i) => `${c.dim(i === 0 ? 'Share cards ' : '            ')} ${c.blue(tilde(p))}`),
       '',
       ...(ctx.interactive ? [`${c.dim('Press')} ${bold(c.hi('o'))} ${c.dim('to open your page,')} ${bold(c.hi('q'))} ${c.dim('to quit.')}`, ''] : []),
-      c.dim('Share it: post a card with #gitwrapped. Get yours: npx git-unwrapped'),
+      c.dim('Share a card. Get yours: npx git-unwrapped'),
     ];
     return [prompt(ctx, cmd, t), ...reveal(lines, t)];
   },
