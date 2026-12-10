@@ -43,7 +43,7 @@
   "packageManager": "pnpm@12.28.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rove-travel/git-wrapped.git"
+    "url": "git+https://github.com/zlwaterfield/git-wrapped.git"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
