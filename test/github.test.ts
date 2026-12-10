@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fetchGitHubYear, mergeCommits } from '../src/github.js';
+import { fetchGitHubYear, hiddenHint, mergeCommits } from '../src/github.js';
 import { computeStats } from '../src/stats.js';
 import type { Commit } from '../src/types.js';
 
@@ -103,5 +103,19 @@ describe('mergeCommits', () => {
     ];
 
     expect(mergeCommits([local], remote).map((c) => c.subject)).toEqual(['only on GitHub', 'local']);
+  });
+});
+
+describe('hiddenHint', () => {
+  it('blames an environment token before the gh login', () => {
+    expect(hiddenHint(10, 'GITHUB_TOKEN', ['repo'])).toContain('Unset GITHUB_TOKEN');
+  });
+
+  it('asks for the repo scope when the gh login lacks it', () => {
+    expect(hiddenHint(10, 'gh', ['gist', 'read:org'])).toContain('gh auth refresh -s repo,read:org');
+  });
+
+  it('points at organization access when the gh login already has repo', () => {
+    expect(hiddenHint(10, 'gh', ['repo', 'read:org'])).toContain('organization repos');
   });
 });

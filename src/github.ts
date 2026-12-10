@@ -9,16 +9,44 @@ const MAX_COMMITS = 6000;
 
 export class GitHubError extends Error {}
 
+export interface Token {
+  value: string;
+  source: 'GITHUB_TOKEN' | 'GH_TOKEN' | 'gh';
+}
+
 /** A token from GITHUB_TOKEN or GH_TOKEN, else from the GitHub CLI. Never stored. */
-export async function findToken(): Promise<string | null> {
-  const env = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
-  if (env) return env;
+export async function findToken(): Promise<Token | null> {
+  if (process.env.GITHUB_TOKEN) return { value: process.env.GITHUB_TOKEN, source: 'GITHUB_TOKEN' };
+  if (process.env.GH_TOKEN) return { value: process.env.GH_TOKEN, source: 'GH_TOKEN' };
   try {
     const { stdout } = await run('gh', ['auth', 'token'], { encoding: 'utf8' });
-    return stdout.trim() || null;
+    return stdout.trim() ? { value: stdout.trim(), source: 'gh' } : null;
   } catch {
     return null;
   }
+}
+
+/** The classic OAuth scopes on a token, or null for fine-grained and app tokens, which don't report them. */
+export async function tokenScopes(token: string, fetchImpl: Fetch = fetch): Promise<string[] | null> {
+  try {
+    const res = await fetchImpl('https://api.github.com/user', {
+      headers: { authorization: `bearer ${token}`, 'user-agent': 'git-unwrapped' },
+    });
+    const header = res.headers.get('x-oauth-scopes');
+    return header === null ? null : header.split(',').map((s) => s.trim()).filter(Boolean);
+  } catch {
+    return null;
+  }
+}
+
+/** Why some private contributions were hidden, and how to fix it. */
+export function hiddenHint(hidden: number, source: Token['source'], scopes: string[] | null): string {
+  const n = hidden.toLocaleString('en-US');
+  if (source !== 'gh')
+    return `GitHub hid ${n} contributions in repos your ${source} can't read. Unset ${source} to use your gh login instead, or give that token access to your private repos.`;
+  if (scopes && !scopes.includes('repo'))
+    return `GitHub hid ${n} contributions: your gh login can't read private repos. Run: gh auth refresh -s repo,read:org`;
+  return `GitHub hid ${n} contributions in organization repos your gh login isn't allowed into. Run gh auth refresh -s repo,read:org and approve SSO for each organization if asked. If it's still hidden, an org admin may need to allow the GitHub CLI under the org's third-party access settings.`;
 }
 
 type Fetch = typeof fetch;

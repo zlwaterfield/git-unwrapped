@@ -1,0 +1,132 @@
+.TH GIT-UNWRAPPED 1 "December 2026" "git-unwrapped" "User Commands"
+.nh
+.ad l
+.SH NAME
+git-unwrapped \- your year in git, wrapped
+.SH SYNOPSIS
+.B git unwrapped
+.RI [ options ]
+.br
+.B npx git-unwrapped
+.RI [ options ]
+.br
+.B git unwrapped login
+.br
+.B git unwrapped logout
+.SH DESCRIPTION
+Turns a year of your commits into a story in your terminal, a page to explore
+and cards to share. Run it inside a repo, or pass
+.B \-\-path
+to scan every repo under a folder. Use the arrow keys or space to move between
+slides,
+.B o
+to open your page and
+.B q
+to quit. The page and cards are saved to
+.IR ~/git-wrapped-<year> .
+.SH COMMANDS
+.TP
+.B login
+Save an Anthropic API key so Claude can write your top launches, award and
+quarterly recap. Create a key at \%https://platform.claude.com/settings/keys.
+.TP
+.B logout
+Delete the saved key.
+.SH OPTIONS
+.TP
+.BI \-\-path " dir"
+Scan every git repo under
+.IR dir .
+Default: the current repo.
+.TP
+.BI \-\-author " who"
+Also count commits by this email or name. Repeatable.
+.TP
+.BI \-\-year " yyyy"
+Which year. Default: this year.
+.TP
+.BI \-\-since " date"
+Start on this day, for example
+.BR \-\-since=2026\-01\-01 .
+Sets the year.
+.TP
+.BI \-\-until " date"
+Stop after this day, in the same year.
+.TP
+.B \-\-all\-branches
+Count commits on every branch, not just the checked-out one.
+.TP
+.B \-\-github
+Also read your whole GitHub account: commits in your most active repos plus
+PRs, reviews and issues. Uses the GitHub CLI login or
+.BR GITHUB_TOKEN .
+.TP
+.BI \-\-out " dir"
+Where to save the page and cards.
+.TP
+.B \-\-no\-ai
+Skip Claude and use the built-in story.
+.TP
+.BI \-\-model " id"
+Claude model. Default: claude\-opus\-5\-5.
+.TP
+.B "\-y, \-\-yes"
+Don't ask before sending commit subjects to Claude.
+.TP
+.B \-\-plain
+Print everything at once, with no animation. Used automatically when the
+output isn't a terminal.
+.TP
+.B \-\-json
+Print the raw data as JSON.
+.TP
+.B \-\-open
+Open the page in your browser when done.
+.TP
+.B "\-v, \-\-version"
+Print the version.
+.TP
+.B "\-h, \-\-help"
+Show the help. Through git,
+.B git unwrapped \-\-help
+opens this page and
+.B git unwrapped \-h
+prints the short help.
+.SH ONE SLIDE
+Each of these prints only its slide:
+.BR \-\-clock ,
+.BR \-\-months ,
+.BR \-\-languages ,
+.BR \-\-repos ,
+.BR \-\-messages ,
+.BR \-\-coauthors ,
+.BR \-\-launches ,
+.BR \-\-award ,
+.BR \-\-runner\-up ,
+.B \-\-by\-quarter
+and
+.BR \-\-share .
+.B \-\-launches ,
+.B \-\-award
+and
+.B \-\-by\-quarter
+use Claude's story when it's set up;
+.B \-\-share
+also saves the page and cards.
+.SH PRIVACY
+Everything runs on your machine, with no telemetry. The only network calls are
+the ones you opt into: Claude, which receives commit subjects, dates and repo
+and folder names but never code, and
+.BR \-\-github .
+.SH EXAMPLES
+.TP
+.B git unwrapped \-\-path ~/code
+Wrap every repo under ~/code.
+.TP
+.B git unwrapped \-\-github
+Wrap your whole GitHub account.
+.TP
+.B git unwrapped \-\-since=2026\-11\-01 \-\-until=2026\-11\-30 \-\-months
+Show only November.
+.SH SEE ALSO
+\%https://github.com/zlwaterfield/git-unwrapped

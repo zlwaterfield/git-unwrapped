@@ -39,7 +39,7 @@ Add `--github` to include every repo you pushed to this year, cloned or not. It 
 npx git-unwrapped --github
 ```
 
-It uses your GitHub CLI login (`gh auth login`) or a `GITHUB_TOKEN`, and never stores the token. It reads your 40 most active repos, and combines with local repos, so `--github --path ~/code` counts each commit once. If GitHub says it hid contributions, your token can't see some private repos; run `gh auth refresh -s repo,read:org` to include them.
+It uses your GitHub CLI login (`gh auth login`) or a `GITHUB_TOKEN`, and never stores the token. It reads your 40 most active repos, and combines with local repos, so `--github --path ~/code` counts each commit once. If private repos are missing, it tells you why. Usually that's a `GITHUB_TOKEN` in your shell that takes priority over your `gh` login, a `gh` login without the `repo` scope (`gh auth refresh -s repo,read:org`), or an organization that requires SSO approval for the GitHub CLI.
 
 Press `→` or space for the next slide, `←` to go back, `o` to open your page and `q` to quit. Everything is saved to `~/git-wrapped-<year>/`.
 
@@ -136,6 +136,8 @@ Just one slide: --clock --months --languages --repos --messages --coauthors
 ```
 
 Every command you see on a slide or card works, so `git unwrapped --award` prints just your award.
+
+`git unwrapped --help` opens the man page (git turns `--help` into `git help unwrapped`); `git unwrapped -h` prints the short help.
 
 **No commits found?** You probably committed under another email. It matches your `git config user.name` and `user.email`. Add others with `--author`, for example `--author you@work.com --author "Your Name"`. When nothing matches, it lists the top authors in the repo.
 

@@ -9,7 +9,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { configDir, forgetKey, keySource, readConfig, writeConfig } from './ai/config.js';
 import { DEFAULT_MODEL, StoryRefused, buildPrompt, createClient, estimateCost, writeStory } from './ai/story.js';
 import { writeCards } from './card.js';
-import { GitHubError, fetchGitHubYear, findToken, mergeCommits } from './github.js';
+import { GitHubError, fetchGitHubYear, findToken, hiddenHint, mergeCommits, tokenScopes } from './github.js';
 import { collectCommits, detectIdentity, findRepos, hasGit, repoRoot, topAuthors } from './git.js';
 import { writeHtml } from './html.js';
 import { computeStats, dedupe, ruleStory, toRef } from './stats.js';
@@ -49,14 +49,13 @@ ${bold('Options')}
   --json              print the raw data as JSON
   --open              open the page in your browser when done
   -v, --version       print the version
+  -h, --help          show this help (through git, use -h: git turns --help into the man page)
 
 ${bold('Just one slide')}
   --clock --months --languages --repos --messages --coauthors
   --launches --award --runner-up --by-quarter --share
   Prints only those slides. --launches, --award and --by-quarter use Claude's
   story when it's set up; --share also saves the page and cards.
-
-  -h, --help          show this help
 
 Everything runs on your machine. The only network calls are the ones you opt into:
 Claude (commit subjects, dates, repo and folder names, never code) and --github.
@@ -355,20 +354,16 @@ async function main() {
     }
     const reading = spinner('Reading your GitHub year…');
     try {
-      github = await fetchGitHubYear({ token, year, onProgress: (status) => reading.update(status) });
+      github = await fetchGitHubYear({ token: token.value, year, onProgress: (status) => reading.update(status) });
     } catch (error) {
       reading.stop();
       console.error(c.red(error instanceof GitHubError ? error.message : `Couldn't reach GitHub: ${(error as Error).message}`));
       process.exit(1);
     }
-    reading.stop(`GitHub: ${github.commits.length.toLocaleString('en-US')} commits from @${github.login}${github.skippedRepos ? ` (skipped ${github.skippedRepos} less active repos)` : ''}.`);
+    reading.stop(`GitHub (${token.source === 'gh' ? 'gh login' : token.source}): ${github.commits.length.toLocaleString('en-US')} commits from @${github.login}${github.skippedRepos ? ` (skipped ${github.skippedRepos} less active repos)` : ''}.`);
     if (!identity.name) identity.name = github.name;
     if (github.totals.privateContributions > 0)
-      console.error(
-        c.dim(
-          `GitHub hid ${github.totals.privateContributions.toLocaleString('en-US')} contributions in repos this token can't read. To include them, run ${c.green('gh auth refresh -s repo,read:org')} and approve SSO for your organizations if asked.`,
-        ),
-      );
+      console.error(fg(C.yellow, hiddenHint(github.totals.privateContributions, token.source, await tokenScopes(token.value))));
   }
 
   const counting = spinner(`Counting objects in ${repos.length} repo${repos.length === 1 ? '' : 's'}…`);
