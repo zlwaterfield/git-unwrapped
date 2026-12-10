@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/banner.png" alt="git wrapped: your year in git, wrapped" width="820">
+  <img src="docs/images/banner.png" alt="git unwrapped: your year in git, wrapped" width="820">
 </p>
 
 <p align="center">

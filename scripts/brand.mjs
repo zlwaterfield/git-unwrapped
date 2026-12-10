@@ -42,11 +42,11 @@ const H = 400;
 const banner = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <rect width="${W}" height="${H}" rx="20" fill="#0d1117"/>
 <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="20" fill="none" stroke="#30363d"/>
-<g transform="translate(110 50) scale(1.85)">${mark()}</g>
-${text(470, 196, 'git', 92, '#8b949e', 800)}${text(470 + 4 * 55.2, 196, 'wrapped', 92, '#39d353', 800)}
-${text(474, 248, 'Yep, another Wrapped. This one is yours.', 26, '#c9d1d9')}
-<rect x="472" y="282" width="380" height="54" rx="10" fill="#161b22" stroke="#30363d"/>
-${text(494, 317, '<tspan fill="#7ee787">$</tspan> npx git-unwrapped', 24, '#f0f6fc', 700)}
+<g transform="translate(70 50) scale(1.85)">${mark()}</g>
+${text(430, 196, 'git', 92, '#8b949e', 800)}${text(430 + 4 * 55.2, 196, 'unwrapped', 92, '#39d353', 800)}
+${text(434, 248, 'Yep, another Wrapped. This one is yours.', 26, '#c9d1d9')}
+<rect x="432" y="282" width="380" height="54" rx="10" fill="#161b22" stroke="#30363d"/>
+${text(454, 317, '<tspan fill="#7ee787">$</tspan> npx git-unwrapped', 24, '#f0f6fc', 700)}
 </svg>`;
 
 writeFileSync('docs/images/logo.svg', `${logo}\n`);
