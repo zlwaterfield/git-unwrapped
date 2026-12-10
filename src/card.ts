@@ -45,6 +45,9 @@ function star(cx: number, cy: number, r: number, color: string): string {
   return `<polygon points="${pts.join(' ')}" fill="${color}"/>`;
 }
 
+/** Drops commit-hash citations like (a1b2c3d, e4f5a6b), which mean nothing on an image. */
+const uncite = (t: string) => t.replace(/\s*\((?:[0-9a-f]{7}(?:,\s*)?)+\)/g, '').trim();
+
 function wrapText(s: string, px: number, maxWidth: number, maxLines: number): string[] {
   const perLine = Math.floor(maxWidth / (px * 0.6));
   const lines: string[] = [];
@@ -126,18 +129,27 @@ export function landscapeSvg(stats: Stats, story: Story, user: string): string {
   });
   const bx = 776;
   const bw = 368;
-  const bulletLines = story.award.bullets.slice(0, 3).flatMap((b) => wrapText(b, 15, bw - 56, 2).map((l, j) => [j === 0, l] as const));
-  const bh = Math.min(300, 122 + bulletLines.length * 22);
+  const titleSize = [28, 24, 20].find((px) => wrapText(story.award.title, px, bw - 48, 9).length <= 2) ?? 20;
+  const titleLines = wrapText(story.award.title, titleSize, bw - 48, 3);
+  const titleLead = titleSize + 6;
+  const bulletTop = 108 + 14 + titleLines.length * titleLead + 20;
+  const maxBottom = 416;
+  const lines: (readonly [boolean, string])[] = [];
+  for (const bullet of story.award.bullets.slice(0, 3).map(uncite)) {
+    const wrapped = wrapText(bullet, 14, bw - 56, 3).map((l, j) => [j === 0, l] as const);
+    if (bulletTop + (lines.length + wrapped.length) * 20 > maxBottom - 16) break;
+    lines.push(...wrapped);
+  }
+  const bh = bulletTop + lines.length * 20 + 4 - 76;
   parts.push(
     `<rect x="${bx}" y="76" width="${bw}" height="${bh}" rx="12" fill="rgba(227,179,65,0.07)" stroke="${P.yellow}" stroke-width="1.5"/>`,
     star(bx + 30, 103, 7, P.yellow),
     text(bx + 44, 108, 'ACHIEVEMENT UNLOCKED', 13, P.yellow, 700),
-    ...wrapText(story.award.title, 28, bw - 48, 2).map((l, i) => text(bx + 24, 148 + i * 34, l, 28, P.hi, 800)),
+    ...titleLines.map((l, i) => text(bx + 24, 108 + 14 + (i + 1) * titleLead - 6, l, titleSize, P.hi, 800)),
   );
-  const titleLines = Math.min(2, wrapText(story.award.title, 28, bw - 48, 2).length);
-  bulletLines.slice(0, 7).forEach(([first, l], i) => {
-    const y = 148 + titleLines * 34 + 8 + i * 22;
-    parts.push((first ? text(bx + 24, y, '›', 15, P.yellow, 700) : '') + text(bx + 42, y, l, 15, P.fg));
+  lines.forEach(([first, l], i) => {
+    const y = bulletTop + i * 20;
+    parts.push((first ? text(bx + 24, y, '›', 14, P.yellow, 700) : '') + text(bx + 42, y, l, 14, P.fg));
   });
   parts.push(heat(stats, 56, 438, 16, 4));
   parts.push(
@@ -171,7 +183,7 @@ export function storySvg(stats: Stats, story: Story, user: string): string {
   const bx = 64;
   const by = gridY + 420;
   const bw = W - 128;
-  const bulletLines = story.award.bullets.slice(0, 3).flatMap((b) => wrapText(b, 26, bw - 90, 2).map((l, j) => [j === 0, l] as const));
+  const bulletLines = story.award.bullets.slice(0, 3).map(uncite).flatMap((b) => wrapText(b, 26, bw - 90, 3).map((l, j) => [j === 0, l] as const));
   const titleLines = wrapText(story.award.title, 50, bw - 72, 2);
   const bh = 120 + titleLines.length * 60 + bulletLines.length * 40;
   parts.push(
