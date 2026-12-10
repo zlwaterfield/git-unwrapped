@@ -1,5 +1,5 @@
 {
-  "name": "git-wrapped",
+  "name": "@zlwaterfield/git-wrapped",
   "version": "0.1.0",
   "description": "Your year in git, wrapped: a terminal story, an explorable web page and shareable cards.",
   "type": "module",
@@ -43,5 +43,8 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/zlwaterfield/git-wrapped.git"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
