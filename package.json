@@ -43,9 +43,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zlwaterfield/git-wrapped.git"
+    "url": "git+https://github.com/zlwaterfield/git-unwrapped.git"
   },
   "publishConfig": {
     "access": "public"
+  },
+  "homepage": "https://github.com/zlwaterfield/git-unwrapped#readme",
+  "bugs": {
+    "url": "https://github.com/zlwaterfield/git-unwrapped/issues"
   }
 }

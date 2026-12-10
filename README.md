@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/git-unwrapped"><img src="https://img.shields.io/npm/v/git-unwrapped?color=39d353&labelColor=0d1117" alt="npm version"></a>
-  <a href="https://github.com/zlwaterfield/git-wrapped/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/zlwaterfield/git-wrapped/ci.yml?branch=main&labelColor=0d1117" alt="CI"></a>
+  <a href="https://github.com/zlwaterfield/git-unwrapped/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/zlwaterfield/git-unwrapped/ci.yml?branch=main&labelColor=0d1117" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-e3b341?labelColor=0d1117" alt="MIT license"></a>
 </p>
 
