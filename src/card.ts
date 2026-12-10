@@ -136,7 +136,7 @@ export function landscapeSvg(stats: Stats, story: Story, user: string): string {
   const maxBottom = 416;
   const lines: (readonly [boolean, string])[] = [];
   for (const bullet of story.award.bullets.slice(0, 3).map(uncite)) {
-    const wrapped = wrapText(bullet, 14, bw - 56, 3).map((l, j) => [j === 0, l] as const);
+    const wrapped = wrapText(bullet, 14, bw - 74, 3).map((l, j) => [j === 0, l] as const);
     if (bulletTop + (lines.length + wrapped.length) * 20 > maxBottom - 16) break;
     lines.push(...wrapped);
   }

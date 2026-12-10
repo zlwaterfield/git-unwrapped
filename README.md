@@ -1,14 +1,22 @@
-# git wrapped
+<p align="center">
+  <img src="docs/images/banner.png" alt="git wrapped: your year in git, wrapped" width="820">
+</p>
 
-Your year in git, wrapped. One command turns your commits into:
+<p align="center">
+  <a href="https://www.npmjs.com/package/git-wrapped"><img src="https://img.shields.io/npm/v/git-wrapped?color=39d353&labelColor=0d1117" alt="npm version"></a>
+  <a href="https://github.com/zlwaterfield/git-wrapped/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/zlwaterfield/git-wrapped/ci.yml?branch=main&labelColor=0d1117" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-e3b341?labelColor=0d1117" alt="MIT license"></a>
+</p>
 
-- **a story in your terminal**: animated slides with your contribution heatmap, your coding hours, languages, streaks and an achievement award
-- **a page to explore**: a self-contained `index.html` where you can hover any day to see what you shipped, open each launch to see its commits, and search every commit
-- **cards to share**: PNGs sized for X, LinkedIn and Slack (1200×675) and for stories (1080×1920)
+One command turns your commits into a story in your terminal, a page to explore and cards to share.
 
 ```sh
 npx git-wrapped
 ```
+
+<p align="center">
+  <img src="docs/images/demo.gif" alt="git wrapped playing in a terminal: the commit count, a contribution heatmap, coding hours and languages" width="820">
+</p>
 
 Run it inside a repo, or point it at the folder that holds all your repos:
 
@@ -17,6 +25,33 @@ npx git-wrapped --path ~/code
 ```
 
 Press `→` or space for the next slide, `←` to go back, `o` to open your page and `q` to quit. The page and cards are saved to `~/git-wrapped-<year>/`.
+
+## What you get
+
+### A story in your terminal
+
+Animated slides: your commit count and contribution heatmap, the hours and days you code, your busiest month and longest streak, languages, how you write commit messages, your co-authors (AI included), your biggest launches, an achievement award and a recap of each quarter.
+
+### A page to explore
+
+A single `index.html` you can open offline or host anywhere. Hover any day to see what you shipped, open a launch to see its commits, and search every commit you made this year.
+
+<p align="center">
+  <img src="docs/images/page.png" alt="The git wrapped page, with a tooltip listing the commits from the busiest day" width="820">
+</p>
+
+### Cards to share
+
+PNGs sized for X, LinkedIn and Slack (1200×675) and for stories (1080×1920). Post one with `#gitwrapped`.
+
+<table>
+  <tr>
+    <td width="64%"><img src="docs/images/card.png" alt="Landscape share card with the commit count, heatmap and award"></td>
+    <td width="36%"><img src="docs/images/card-story.png" alt="Story-sized share card"></td>
+  </tr>
+</table>
+
+<sub>The images on this page come from a fictional developer's repo.</sub>
 
 ## Let Claude write your story (optional)
 
@@ -77,6 +112,8 @@ pnpm checks                    # typecheck, tests, build
 ```
 
 Layout: `src/git.ts` reads history, `src/stats.ts` computes stats and archetypes, `src/ai/` calls Claude, `src/tui/` renders the slides, `src/card.ts` renders the PNG cards, and `assets/page.html` is the page template.
+
+The logo and banner are generated: run `node scripts/brand.mjs` to rebuild them in `docs/images/`.
 
 JetBrains Mono (in `assets/fonts`) is licensed under the SIL Open Font License; see `assets/fonts/OFL.txt`.
 
