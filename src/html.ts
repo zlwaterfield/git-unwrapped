@@ -3,7 +3,17 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Wrapped } from './types.js';
 
-const TEMPLATE = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'page.html');
+const ASSETS = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'assets');
+const TEMPLATE = join(ASSETS, 'page.html');
+
+/** Inlines the font so the page makes no network requests. */
+const fontFaces = () =>
+  ([['Regular', 400], ['Bold', 700]] as const)
+    .map(
+      ([file, weight]) =>
+        `@font-face{font-family:'JetBrains Mono';font-weight:${weight};font-display:swap;src:url(data:font/ttf;base64,${readFileSync(join(ASSETS, 'fonts', `JetBrainsMono-${file}.ttf`)).toString('base64')}) format('truetype')}`,
+    )
+    .join('\n');
 
 /** JSON that is safe to inline in a <script> tag. */
 const inline = (value: unknown) =>
@@ -21,6 +31,7 @@ export function writeHtml(dir: string, wrapped: Wrapped, user: string, cards: st
   const html = readFileSync(TEMPLATE, 'utf8')
     .replaceAll('__TITLE__', escAttr(`${name} · git wrapped ${wrapped.stats.year}`))
     .replace('__CARD__', escAttr(relCards[0] ?? ''))
+    .replace('__FONTS__', fontFaces)
     .replace('__DATA__', () => inline(data));
   const path = join(dir, 'index.html');
   writeFileSync(path, html);

@@ -422,7 +422,7 @@ export function ruleStory(commits: Commit[], s: Stats): Story {
     groups.set(key, [...(groups.get(key) ?? []), c]);
   }
   const ranked = [...groups.entries()]
-    .filter(([key, cs]) => cs.length >= 2 && !key.endsWith('\u0000misc'))
+    .filter(([key, cs]) => cs.length >= 2 && !/\u0000(misc|root)$/.test(key))
     .map(([key, cs]) => {
       const lines = cs.reduce((a, c) => a + c.additions + c.deletions, 0);
       const feats = cs.filter((c) => ['feat', 'perf'].includes(commitType(c.subject)));

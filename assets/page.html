@@ -6,10 +6,8 @@
 <title>__TITLE__</title>
 <meta property="og:title" content="__TITLE__">
 <meta property="og:image" content="__CARD__">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
+__FONTS__
 :root{
   --bg:#0d1117; --bg2:#161b22; --line:#30363d; --fg:#c9d1d9; --hi:#f0f6fc; --dim:#8b949e;
   --green:#7ee787; --g4:#39d353; --blue:#79c0ff; --purple:#d2a8ff; --orange:#ffa657; --yellow:#e3b341; --red:#ff7b72; --cyan:#56d4dd; --pink:#f778ba;
@@ -98,6 +96,7 @@ h3{margin:0;color:var(--hi)}
 .cards{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start;margin-top:16px}
 .cards a{display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .cards img{display:block;width:100%;height:auto}
+.cards.carousel{grid-template-columns:repeat(4,1fr)}
 #tip{position:fixed;z-index:60;pointer-events:none;width:min(440px,calc(100vw - 24px));background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:12.5px;line-height:1.5;box-shadow:0 12px 32px rgba(0,0,0,.5);opacity:0;transform:translateY(4px);transition:opacity .12s ease,transform .12s ease}
 #tip.on{opacity:1;transform:none}
 #tip .hd{display:flex;justify-content:space-between;gap:10px;color:var(--hi);font-weight:700;margin-bottom:6px}
@@ -117,7 +116,7 @@ h3{margin:0;color:var(--hi)}
 #pmenu a span{color:var(--green)}
 footer{color:var(--dim);font-size:12px;text-align:center;padding:12px 0 40px}
 @media (prefers-reduced-motion:reduce){.out{opacity:1;transform:none;transition:none}.caret{animation:none}html{scroll-behavior:auto}.abar .fill,.clock i{transition:none}}
-@media (max-width:900px){.qs{grid-template-columns:1fr 1fr}.ls div{grid-template-columns:1fr 70px 1fr}.ls div .spark{display:none}.cards{grid-template-columns:1fr}}
+@media (max-width:900px){.cards.carousel{grid-template-columns:1fr 1fr}.qs{grid-template-columns:1fr 1fr}.ls div{grid-template-columns:1fr 70px 1fr}.ls div .spark{display:none}.cards{grid-template-columns:1fr}}
 @media (max-width:560px){.heat{overflow-x:auto}.heat svg{min-width:620px}.sec{padding:24px 16px 32px}.qs{grid-template-columns:1fr}.abar{grid-template-columns:64px 1fr 56px;font-size:12px}.log .ds,.log ul{padding-left:0;margin-left:0}.results div{grid-template-columns:7ch 1fr}.results .dd,.results .l{display:none}.ls div{grid-template-columns:1fr 60px}.ls div span:nth-child(3){display:none}}
 </style>
 </head>
@@ -251,7 +250,9 @@ if(D.cards.length){
   add('share','share','zsh — share','git push origin wrapped',`
 <h2>Share it.</h2>
 <p class="dim">Download a card and post it with #gitwrapped. These were saved next to this page, too.</p>
-<div class="cards">${D.cards.map(c=>`<a href="${esc(c)}" download><img src="${esc(c)}" alt="git wrapped share card" loading="lazy"></a>`).join('')}</div>
+<div class="cards">${D.cards.filter(c=>!c.includes('carousel')).map(c=>`<a href="${esc(c)}" download><img src="${esc(c)}" alt="git wrapped share card" loading="lazy"></a>`).join('')}</div>
+<p class="dim" style="margin-top:22px"># carousel for X, LinkedIn and Instagram: post all four together</p>
+<div class="cards carousel">${D.cards.filter(c=>c.includes('carousel')).map(c=>`<a href="${esc(c)}" download><img src="${esc(c)}" alt="git wrapped carousel slide" loading="lazy"></a>`).join('')}</div>
 <p class="dim" style="margin-top:18px">Get yours: <span class="g">npx git-wrapped</span></p>`);
 }
 

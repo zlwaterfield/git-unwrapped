@@ -136,7 +136,7 @@ export function landscapeSvg(stats: Stats, story: Story, user: string): string {
   const maxBottom = 416;
   const lines: (readonly [boolean, string])[] = [];
   for (const bullet of story.award.bullets.slice(0, 3).map(uncite)) {
-    const wrapped = wrapText(bullet, 14, bw - 56, 3).map((l, j) => [j === 0, l] as const);
+    const wrapped = wrapText(bullet, 14, bw - 74, 3).map((l, j) => [j === 0, l] as const);
     if (bulletTop + (lines.length + wrapped.length) * 20 > maxBottom - 16) break;
     lines.push(...wrapped);
   }
@@ -213,6 +213,116 @@ export function storySvg(stats: Stats, story: Story, user: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${parts.join('')}</svg>`;
 }
 
+const SQ = 1080;
+
+function slideFrame(stats: Stats, user: string, index: number, total: number, body: string): string {
+  const name = stats.identity.name || user;
+  const dots = Array.from({ length: total }, (_, i) => `<circle cx="${SQ - 64 - (total - 1 - i) * 26}" cy="34" r="7" fill="${i === index ? P.g4 : P.line}"/>`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${SQ}" height="${SQ}" viewBox="0 0 ${SQ} ${SQ}">${chrome(SQ, SQ, `git wrapped — ${name}`, 1.4)}${dots}${body}${text(64, SQ - 60, `#gitwrapped ${stats.year}`, 26, P.dim)}${text(SQ - 64, SQ - 60, 'npx git-wrapped', 30, P.green, 700, 'end')}</svg>`;
+}
+
+const prompt = (cmd: string, y = 160) => text(64, y, `$ ${cmd}`, 28, P.dim);
+
+function coverSlide(stats: Stats): string {
+  const commits = fmt(stats.totals.commits);
+  const size = commits.length > 6 ? 200 : 240;
+  const parts = [
+    prompt(`git wrapped --since=${stats.year}-01-01`),
+    text(56, 230 + size, commits, size, P.hi, 800),
+    text(64, 230 + size + 84, 'commits', 72, P.g4, 800),
+    text(64, 230 + size + 140, fit(`+${fmt(stats.totals.additions)} −${fmt(stats.totals.deletions)} lines · ${stats.totals.activeDays} active days`, 28, SQ - 128), 28, P.dim),
+  ];
+  highlights(stats)
+    .slice(0, 3)
+    .forEach(([v, l], i) => {
+      const x = 64 + i * 320;
+      parts.push(text(x, 230 + size + 240, fit(v, 40, 300), 40, P.hi, 700), text(x, 230 + size + 276, fit(l, 22, 300), 22, P.dim));
+    });
+  parts.push(heat(stats, 64, 230 + size + 330, 14, 3.6));
+  return parts.join('');
+}
+
+function rhythmSlide(stats: Stats): string {
+  const parts = [prompt('git wrapped --clock'), text(64, 250, `You're a ${stats.chronotype.title}.`, 56, P.yellow, 800)];
+  parts.push(text(64, 300, `Peak hour ${hour12(stats.chronotype.peakHour)} · ${Math.round(stats.weekendShare * 100)}% on weekends · ${Math.round(stats.nightShare * 100)}% after 10pm`, 24, P.dim));
+  const maxH = Math.max(...stats.hours, 1);
+  const barW = 34;
+  stats.hours.forEach((v, i) => {
+    const h = (v / maxH) * 200;
+    const color = i === stats.chronotype.peakHour ? P.yellow : i >= 22 || i < 5 ? P.purple : P.g4;
+    parts.push(`<rect x="${64 + i * (barW + 5.3)}" y="${540 - h}" width="${barW}" height="${Math.max(h, 2)}" rx="4" fill="${v ? color : P.bg2}"/>`);
+  });
+  ['12am', '6am', '12pm', '6pm'].forEach((l, i) => parts.push(text(64 + i * 6 * (barW + 5.3), 578, l, 20, P.dim)));
+  parts.push(text(64, 660, '$ git wrapped --languages', 26, P.dim));
+  const langs = stats.languages.slice(0, 4);
+  const top = langs[0]?.share ?? 1;
+  langs.forEach((l, i) => {
+    const y = 712 + i * 56;
+    parts.push(
+      text(64, y + 26, fit(l.name, 26, 220), 26, l.color === '#555555' ? P.fg : l.color, 700),
+      `<rect x="300" y="${y}" width="${(l.share / top) * 560}" height="34" rx="5" fill="${l.color}"/>`,
+      text(SQ - 64, y + 26, `${Math.round(l.share * 100)}%`, 26, P.hi, 700, 'end'),
+    );
+  });
+  return parts.join('');
+}
+
+function launchesSlide(story: Story): string {
+  const parts = [prompt('git log --oneline --top-launches'), text(64, 240, 'What I shipped', 56, P.hi, 800)];
+  let y = 330;
+  for (const l of story.launches.slice(0, 5)) {
+    if (y > SQ - 200) break;
+    parts.push(text(64, y, l.commits.at(-1) ?? '', 28, P.yellow) + text(64 + 8 * 16.8, y, 'feat:', 28, P.purple) + text(64 + 14 * 16.8, y, fit(l.title, 30, SQ - 64 - 14 * 16.8 - 64), 30, P.hi, 700));
+    const desc = wrapText(uncite(l.description), 22, SQ - 64 - 14 * 16.8 - 64, 2);
+    desc.forEach((d, i) => parts.push(text(64 + 14 * 16.8, y + 36 + i * 30, d, 22, P.dim)));
+    y += 70 + desc.length * 30;
+  }
+  return parts.join('');
+}
+
+function awardSlide(story: Story): string {
+  const bx = 64;
+  const bw = SQ - 128;
+  const titleSize = [60, 52, 44].find((px) => wrapText(story.award.title, px, bw - 72, 9).length <= 2) ?? 44;
+  const titleLines = wrapText(story.award.title, titleSize, bw - 72, 3);
+  const bulletLines = story.award.bullets
+    .slice(0, 3)
+    .map(uncite)
+    .flatMap((b) => wrapText(b, 26, bw - 100, 3).map((l, j) => [j === 0, l] as const))
+    .slice(0, 9);
+  const top = 130;
+  const titleTop = top + 130;
+  const bulletTop = titleTop + (titleLines.length - 1) * (titleSize + 10) + 70;
+  const bh = bulletTop + bulletLines.length * 40 + 10 - top;
+  const parts = [
+    `<rect x="${bx}" y="${top}" width="${bw}" height="${bh}" rx="22" fill="rgba(227,179,65,0.07)" stroke="${P.yellow}" stroke-width="2"/>`,
+    star(bx + 50, top + 54, 13, P.yellow),
+    text(bx + 74, top + 63, 'ACHIEVEMENT UNLOCKED', 24, P.yellow, 700),
+    ...titleLines.map((l, i) => text(bx + 40, titleTop + i * (titleSize + 10), l, titleSize, P.hi, 800)),
+  ];
+  bulletLines.forEach(([first, l], i) => {
+    const y = bulletTop + i * 40;
+    parts.push((first ? text(bx + 40, y, '›', 26, P.yellow, 700) : '') + text(bx + 72, y, l, 26, P.fg));
+  });
+  let y = top + bh + 80;
+  if (story.runnerUp.title && y < SQ - 220) {
+    parts.push(text(64, y, 'Runner-up', 24, P.dim));
+    for (const l of wrapText(story.runnerUp.title, 32, SQ - 128, 2)) parts.push(text(64, (y += 46), l, 32, P.hi, 700));
+    y += 30;
+  }
+  if (story.roast && y < SQ - 180) for (const l of wrapText(`# ${story.roast}`, 24, SQ - 128, 3)) if (y < SQ - 130) parts.push(text(64, (y += 36), l, 24, P.dim));
+  const shift = Math.max(0, (SQ - 120 - y - top + 40) / 2);
+  return `<g transform="translate(0 ${shift.toFixed(0)})">${parts.join('')}</g>`;
+}
+
+/** Square slides for X, LinkedIn and Instagram carousels; 1:1 shows uncropped in multi-photo posts. */
+export function carouselSvgs(stats: Stats, story: Story, user: string): string[] {
+  const bodies = [coverSlide(stats), rhythmSlide(stats)];
+  if (story.launches.length) bodies.push(launchesSlide(story));
+  bodies.push(awardSlide(story));
+  return bodies.map((body, i) => slideFrame(stats, user, i, bodies.length, body));
+}
+
 async function toPng(svg: string): Promise<Buffer> {
   const { Resvg } = await import('@resvg/resvg-js');
   const r = new Resvg(svg, { font: { fontFiles: FONT_FILES, loadSystemFonts: false, defaultFontFamily: 'JetBrains Mono' } });
@@ -225,7 +335,8 @@ export async function writeCards(dir: string, stats: Stats, story: Story, user: 
   for (const [file, svg] of [
     [`git-wrapped-${stats.year}.png`, landscapeSvg(stats, story, user)],
     [`git-wrapped-${stats.year}-story.png`, storySvg(stats, story, user)],
-  ] as const) {
+    ...carouselSvgs(stats, story, user).map((svg, i) => [`git-wrapped-${stats.year}-carousel-${i + 1}.png`, svg] as const),
+  ]) {
     const path = join(dir, file);
     writeFileSync(path, await toPng(svg));
     out.push(path);

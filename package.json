@@ -40,14 +40,8 @@
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
-  "packageManager": "pnpm@12.28.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/zlwaterfield/git-wrapped.git"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild"
-    ]
   }
 }
