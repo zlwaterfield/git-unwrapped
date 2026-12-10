@@ -154,7 +154,7 @@ export function landscapeSvg(stats: Stats, story: Story, user: string): string {
   parts.push(heat(stats, 56, 438, 16, 4));
   parts.push(
     text(56, 638, story.source === 'ai' && story.headline ? fit(story.headline, 16, 760) : `#gitwrapped ${stats.year}`, 16, P.dim),
-    text(W - 56, 638, 'npx @zlwaterfield/git-wrapped', 18, P.green, 700, 'end'),
+    text(W - 56, 638, 'npx git-unwrapped', 18, P.green, 700, 'end'),
   );
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${parts.join('')}</svg>`;
 }
@@ -208,7 +208,7 @@ export function storySvg(stats: Stats, story: Story, user: string): string {
   }
   parts.push(
     text(64, H - 72, `#gitwrapped ${stats.year}`, 28, P.dim),
-    text(W - 64, H - 72, 'npx @zlwaterfield/git-wrapped', 32, P.green, 700, 'end'),
+    text(W - 64, H - 72, 'npx git-unwrapped', 32, P.green, 700, 'end'),
   );
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${parts.join('')}</svg>`;
 }
@@ -218,7 +218,7 @@ const SQ = 1080;
 function slideFrame(stats: Stats, user: string, index: number, total: number, body: string): string {
   const name = stats.identity.name || user;
   const dots = Array.from({ length: total }, (_, i) => `<circle cx="${SQ - 64 - (total - 1 - i) * 26}" cy="34" r="7" fill="${i === index ? P.g4 : P.line}"/>`).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${SQ}" height="${SQ}" viewBox="0 0 ${SQ} ${SQ}">${chrome(SQ, SQ, `git wrapped — ${name}`, 1.4)}${dots}${body}${text(64, SQ - 60, `#gitwrapped ${stats.year}`, 26, P.dim)}${text(SQ - 64, SQ - 60, 'npx @zlwaterfield/git-wrapped', 30, P.green, 700, 'end')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${SQ}" height="${SQ}" viewBox="0 0 ${SQ} ${SQ}">${chrome(SQ, SQ, `git wrapped — ${name}`, 1.4)}${dots}${body}${text(64, SQ - 60, `#gitwrapped ${stats.year}`, 26, P.dim)}${text(SQ - 64, SQ - 60, 'npx git-unwrapped', 30, P.green, 700, 'end')}</svg>`;
 }
 
 const prompt = (cmd: string, y = 160) => text(64, y, `$ ${cmd}`, 28, P.dim);
