@@ -20,6 +20,19 @@ describe('collectCommits', () => {
     expect(commits.find((c) => c.subject.startsWith('fix'))?.date).toBe('2026-03-05T23:15:00-05:00');
   });
 
+  it('keeps only commits between --since and --until', async () => {
+    const dir = makeRepo([
+      { date: '2026-02-28T12:00:00Z', subject: 'feat: before' },
+      { date: '2026-03-01T00:05:00+02:00', subject: 'feat: first day' },
+      { date: '2026-03-31T23:55:00-07:00', subject: 'feat: last day' },
+      { date: '2026-04-01T09:00:00Z', subject: 'feat: after' },
+    ]);
+
+    const commits = await collectCommits(dir, { year: 2026, since: '2026-03-01', until: '2026-03-31', identity: ada, allBranches: false });
+
+    expect(commits.map((c) => c.subject).sort()).toEqual(['feat: first day', 'feat: last day']);
+  });
+
   it('matches you by name when the commit used another email', async () => {
     const dir = makeRepo([{ date: '2026-02-02T10:00:00Z', subject: 'feat: from my laptop', author: ['Ada Lovelace', 'ada@laptop.local'] }]);
 

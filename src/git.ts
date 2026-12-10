@@ -125,6 +125,9 @@ export function parseLog(output: string, repo: string): Commit[] {
 
 export interface CollectOptions {
   year: number;
+  /** Inclusive day bounds, YYYY-MM-DD. */
+  since?: string;
+  until?: string;
   identity: Identity;
   allBranches: boolean;
 }
@@ -153,7 +156,11 @@ export async function collectCommits(dir: string, options: CollectOptions): Prom
     return [];
   }
   const name = await repoName(dir);
-  return parseLog(output, name).filter((c) => c.date.startsWith(String(year)));
+  const { since = `${year}-01-01`, until = `${year}-12-31` } = options;
+  return parseLog(output, name).filter((c) => {
+    const day = c.date.slice(0, 10);
+    return day >= since && day <= until;
+  });
 }
 
 /** Top authors in a repo for the year, to help someone whose identity matched nothing. */

@@ -9,6 +9,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { configDir, forgetKey, keySource, readConfig, writeConfig } from './ai/config.js';
 import { DEFAULT_MODEL, StoryRefused, buildPrompt, createClient, estimateCost, writeStory } from './ai/story.js';
 import { writeCards } from './card.js';
+import { GitHubError, fetchGitHubYear, findToken, mergeCommits } from './github.js';
 import { collectCommits, detectIdentity, findRepos, hasGit, repoRoot, topAuthors } from './git.js';
 import { writeHtml } from './html.js';
 import { computeStats, dedupe, ruleStory, toRef } from './stats.js';
@@ -35,7 +36,11 @@ ${bold('Options')}
   --path <dir>        scan every git repo under <dir> (default: the current repo)
   --author <who>      also count commits by this email or name (repeatable)
   --year <yyyy>       which year (default: ${new Date().getFullYear()})
+  --since <date>      start on this day, e.g. --since=2026-01-01 (sets the year)
+  --until <date>      stop after this day, in the same year
   --all-branches      count commits on every branch, not just the checked-out one
+  --github            also read your whole GitHub account: commits in your most active
+                      repos plus PRs, reviews and issues (uses gh or GITHUB_TOKEN)
   --out <dir>         where to save the page and cards (default: ~/git-wrapped-<year>)
   --no-ai             skip Claude and use the built-in story
   --model <id>        Claude model (default: ${DEFAULT_MODEL})
@@ -44,20 +49,43 @@ ${bold('Options')}
   --json              print the raw data as JSON
   --open              open the page in your browser when done
   -v, --version       print the version
+
+${bold('Just one slide')}
+  --clock --months --languages --repos --messages --coauthors
+  --launches --award --runner-up --by-quarter --share
+  Prints only those slides. --launches, --award and --by-quarter use Claude's
+  story when it's set up; --share also saves the page and cards.
+
   -h, --help          show this help
 
-Everything runs on your machine. The only network call is the optional one to Claude,
-which sends commit subjects, dates, repo and folder names, never code.
+Everything runs on your machine. The only network calls are the ones you opt into:
+Claude (commit subjects, dates, repo and folder names, never code) and --github.
 `;
 
 function parse() {
+  const argv = process.argv.slice(2);
   const { values, positionals } = parseArgs({
+    args: argv[0] === '--' ? argv.slice(1) : argv,
     allowPositionals: true,
     options: {
       path: { type: 'string' },
       author: { type: 'string', multiple: true, default: [] },
       year: { type: 'string' },
+      since: { type: 'string' },
+      until: { type: 'string' },
+      'clock': { type: 'boolean', default: false },
+      'months': { type: 'boolean', default: false },
+      'languages': { type: 'boolean', default: false },
+      'repos': { type: 'boolean', default: false },
+      'messages': { type: 'boolean', default: false },
+      'coauthors': { type: 'boolean', default: false },
+      'launches': { type: 'boolean', default: false },
+      'award': { type: 'boolean', default: false },
+      'runner-up': { type: 'boolean', default: false },
+      'by-quarter': { type: 'boolean', default: false },
+      'share': { type: 'boolean', default: false },
       'all-branches': { type: 'boolean', default: false },
+      github: { type: 'boolean', default: false },
       out: { type: 'string' },
       'no-ai': { type: 'boolean', default: false },
       model: { type: 'string' },
@@ -71,6 +99,23 @@ function parse() {
   });
   return { ...values, command: positionals[0] };
 }
+
+/** Flags that print one slide, mapped to its slide id. */
+const SECTIONS = {
+  clock: 'rhythm',
+  months: 'momentum',
+  languages: 'languages',
+  repos: 'repos',
+  messages: 'voice',
+  coauthors: 'collaborators',
+  launches: 'launches',
+  award: 'award',
+  'runner-up': 'award',
+  'by-quarter': 'quarters',
+  share: 'outro',
+} as const;
+const STORY_SLIDES: readonly string[] = ['launches', 'award', 'quarters', 'outro'];
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 const interactive = () => Boolean(process.stdin.isTTY && process.stdout.isTTY);
 
@@ -258,35 +303,87 @@ async function main() {
     process.exit(1);
   }
 
-  const year = args.year ? Number(args.year) : new Date().getFullYear();
+  for (const [flag, value] of [['--since', args.since], ['--until', args.until]] as const) {
+    if (value !== undefined && (!DAY.test(value) || Number.isNaN(Date.parse(value)))) {
+      console.error(`${flag} takes a date like 2026-03-01, not "${value}".`);
+      process.exit(2);
+    }
+  }
+  const rangeYear = (args.since ?? args.until)?.slice(0, 4);
+  if (args.since && args.until && args.since.slice(0, 4) !== args.until.slice(0, 4)) {
+    console.error('--since and --until must be in the same year. git unwrapped wraps one year at a time.');
+    process.exit(2);
+  }
+  if (args.since && args.until && args.since > args.until) {
+    console.error('--since is after --until.');
+    process.exit(2);
+  }
+  if (args.year && rangeYear && args.year !== rangeYear) {
+    console.error(`--year ${args.year} doesn't match the ${rangeYear} dates in --since/--until.`);
+    process.exit(2);
+  }
+  const year = Number(args.year ?? rangeYear ?? new Date().getFullYear());
   if (!Number.isInteger(year) || year < 2005 || year > 2100) {
     console.error(`"${args.year}" isn't a year.`);
     process.exit(2);
   }
+  const sections = [...new Set((Object.keys(SECTIONS) as (keyof typeof SECTIONS)[]).filter((f) => args[f]).map((f) => SECTIONS[f]))];
+  const sectionsNeedStory = sections.some((id) => STORY_SLIDES.includes(id));
   const cwd = process.cwd();
   const root = args.path ? null : await repoRoot(cwd);
   const repos = root ? [root] : findRepos(args.path ?? cwd);
-  if (repos.length === 0) {
+  if (repos.length === 0 && !args.github) {
     console.error(
       `${bold('No git repos found here.')}\nRun it inside a repo, or point it at a folder that holds your repos:\n\n  ${c.green('npx git-unwrapped --path ~/code')}\n`,
     );
     process.exit(1);
   }
   const identity = await detectIdentity(root ?? cwd, args.author ?? []);
-  if (!identity.name && identity.emails.length === 0) {
+  if (!identity.name && identity.emails.length === 0 && !args.github) {
     console.error(`Couldn't tell who you are. Set ${c.green('git config --global user.email')} or pass ${c.green('--author you@example.com')}.`);
     process.exit(1);
+  }
+
+  let github: Awaited<ReturnType<typeof fetchGitHubYear>> | null = null;
+  if (args.github) {
+    const token = await findToken();
+    if (!token) {
+      console.error(
+        `${bold('--github needs to sign in to GitHub.')}\nEither install the GitHub CLI and run ${c.green('gh auth login')}, or set ${c.green('GITHUB_TOKEN')} to a token that can read your repos.\n`,
+      );
+      process.exit(1);
+    }
+    const reading = spinner('Reading your GitHub year…');
+    try {
+      github = await fetchGitHubYear({ token, year, onProgress: (status) => reading.update(status) });
+    } catch (error) {
+      reading.stop();
+      console.error(c.red(error instanceof GitHubError ? error.message : `Couldn't reach GitHub: ${(error as Error).message}`));
+      process.exit(1);
+    }
+    reading.stop(`GitHub: ${github.commits.length.toLocaleString('en-US')} commits from @${github.login}${github.skippedRepos ? ` (skipped ${github.skippedRepos} less active repos)` : ''}.`);
+    if (!identity.name) identity.name = github.name;
+    if (github.totals.privateContributions > 0)
+      console.error(
+        c.dim(
+          `GitHub hid ${github.totals.privateContributions.toLocaleString('en-US')} contributions in repos this token can't read. To include them, run ${c.green('gh auth refresh -s repo,read:org')} and approve SSO for your organizations if asked.`,
+        ),
+      );
   }
 
   const counting = spinner(`Counting objects in ${repos.length} repo${repos.length === 1 ? '' : 's'}…`);
   let done = 0;
   const perRepo = await mapLimit(repos, 4, async (dir) => {
-    const commits = await collectCommits(dir, { year, identity, allBranches: args['all-branches'] ?? false });
+    const commits = await collectCommits(dir, { year, since: args.since, until: args.until, identity, allBranches: args['all-branches'] ?? false });
     done += 1;
     counting.update(`Counting objects: ${done}/${repos.length} repos…`);
     return commits;
   });
-  const commits: Commit[] = dedupe(perRepo.flat()).sort((a, b) => a.date.localeCompare(b.date));
+  const inRange = (c: Commit) => {
+    const day = c.date.slice(0, 10);
+    return day >= (args.since ?? `${year}-01-01`) && day <= (args.until ?? `${year}-12-31`);
+  };
+  const commits: Commit[] = mergeCommits(dedupe(perRepo.flat()), (github?.commits ?? []).filter(inRange));
   counting.stop(`Counting objects: ${commits.length.toLocaleString('en-US')} commits in ${year}, done.`);
 
   if (commits.length === 0) {
@@ -301,6 +398,7 @@ async function main() {
   }
 
   const stats = computeStats(commits, identity, year);
+  if (github) stats.github = github.totals;
   const rules = ruleStory(commits, stats);
   const user = (identity.name.split(/\s+/)[0] || userInfo().username || 'you').toLowerCase();
   const outDir = resolve(args.out ?? join(homedir(), `git-wrapped-${year}`));
@@ -308,7 +406,14 @@ async function main() {
   const prompt = buildPrompt(stats, commits);
   let client: Anthropic | null = null;
   const getClient = () => (client ??= createClient());
-  const mode = args.json && !args.yes ? (keySource() && readConfig().consented ? 'ai' : 'rules') : await decideAi({ noAi: args['no-ai'] ?? false, yes: args.yes ?? false, model, prompt, client: getClient });
+  const mode =
+    sections.length && !sectionsNeedStory
+      ? 'rules'
+      : args.json && !args.yes
+        ? keySource() && readConfig().consented
+          ? 'ai'
+          : 'rules'
+        : await decideAi({ noAi: args['no-ai'] ?? false, yes: args.yes ?? false, model, prompt, client: getClient });
 
   let story: Story | null = null;
   let storyStatus = '';
@@ -330,7 +435,7 @@ async function main() {
   const finished = storyPromise.then(async (s) => {
     story = s;
     const wrapped: Wrapped = { stats, story: s, commits: commits.map(toRef), generatedAt: new Date().toISOString() };
-    if (args.json) return { wrapped, html: '', cards: [] as string[] };
+    if (args.json || (sections.length && !sections.includes('outro'))) return { wrapped, html: '', cards: [] as string[] };
     mkdirSync(outDir, { recursive: true });
     const cards = await writeCards(outDir, stats, s, user);
     const html = writeHtml(outDir, wrapped, user, cards);
@@ -355,6 +460,22 @@ async function main() {
       opened = true;
     }
   };
+
+  if (sections.length) {
+    if (mode === 'ai') {
+      const wait = spinner('Claude is writing your story…');
+      const timer = setInterval(() => wait.update(storyStatus || 'Claude is writing your story…'), 200);
+      await finished;
+      clearInterval(timer);
+      wait.stop();
+    }
+    await finished;
+    const all = buildSlides(stats, { all: true });
+    const picked = all.filter((slide) => sections.includes(slide.id as (typeof sections)[number]));
+    printAll(picked, context(), title);
+    if (storyNote) console.log(fg(C.yellow, storyNote));
+    return;
+  }
 
   if (isLive) {
     await play({ slides, context, title, onOpen: openPage });

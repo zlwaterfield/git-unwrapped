@@ -31,6 +31,16 @@ Run it inside a repo, or point it at the folder where your side projects go to d
 npx git-unwrapped --path ~/code
 ```
 
+### Your whole GitHub account
+
+Add `--github` to include every repo you pushed to this year, cloned or not. It also counts your PRs, reviews and issues:
+
+```sh
+npx git-unwrapped --github
+```
+
+It uses your GitHub CLI login (`gh auth login`) or a `GITHUB_TOKEN`, and never stores the token. It reads your 40 most active repos, and combines with local repos, so `--github --path ~/code` counts each commit once. If GitHub says it hid contributions, your token can't see some private repos; run `gh auth refresh -s repo,read:org` to include them.
+
 Press `→` or space for the next slide, `←` to go back, `o` to open your page and `q` to quit. Everything is saved to `~/git-wrapped-<year>/`.
 
 ## What you get
@@ -74,8 +84,8 @@ git wrapped doesn't phone home. There are no analytics, no tracking, no crash re
 
 - **Your commits stay on your machine.** It reads your history with `git log` and writes files to your disk. That's it.
 - **The page makes zero network requests.** The font is embedded, so you can open it with Wi-Fi off.
-- **The only network call is opt-in:** the Claude step below, using your own key and only after you say yes. Skip it with `--no-ai` and nothing leaves your computer.
-- **Don't take our word for it.** It's [under 3,000 lines of TypeScript](src), with no network code beyond the Anthropic SDK.
+- **Network calls are opt-in:** the Claude step below, with your own key and only after you say yes, and `--github`, which talks only to GitHub's API with your own login. Without them, nothing leaves your computer.
+- **Don't take our word for it.** It's [about 3,000 lines of TypeScript](src). The only network code is the Anthropic SDK and one GitHub API call in `src/github.ts`.
 
 ## Let Claude write your story (optional)
 
@@ -109,6 +119,9 @@ logout               delete the saved key
 --path <dir>         scan every git repo under <dir> (default: the current repo)
 --author <who>       also count commits by this email or name (repeatable)
 --year <yyyy>        which year (default: this year)
+--since <date>       start on this day, e.g. --since=2026-01-01 (sets the year)
+--until <date>       stop after this day, in the same year
+--github             also read your whole GitHub account (uses gh or GITHUB_TOKEN)
 --all-branches       count commits on every branch, not just the checked-out one
 --out <dir>          where to save the page and cards (default: ~/git-wrapped-<year>)
 --no-ai              skip Claude and use the built-in story
@@ -117,7 +130,12 @@ logout               delete the saved key
 --plain              print everything at once, with no animation (used automatically when piped)
 --json               print the raw data as JSON
 --open               open the page in your browser when done
+
+Just one slide: --clock --months --languages --repos --messages --coauthors
+                --launches --award --runner-up --by-quarter --share
 ```
+
+Every command you see on a slide or card works, so `git unwrapped --award` prints just your award.
 
 **No commits found?** You probably committed under another email. It matches your `git config user.name` and `user.email`. Add others with `--author`, for example `--author you@work.com --author "Your Name"`. When nothing matches, it lists the top authors in the repo.
 
@@ -127,7 +145,7 @@ logout               delete the saved key
 
 ```sh
 pnpm install
-pnpm dev -- --path ~/code      # run from source
+pnpm dev --path ~/code         # run from source
 pnpm checks                    # typecheck, tests, build
 ```
 

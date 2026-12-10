@@ -159,6 +159,12 @@ export function computeStats(input: Commit[], identity: Identity, year: number):
     }
 
     let realLines = 0;
+    if (c.language && c.files.length === 0) {
+      realLines = c.additions + c.deletions;
+      codeLines += realLines;
+      bump(langLines, c.language.name, realLines);
+      langColor.set(c.language.name, c.language.color);
+    }
     for (const f of c.files) {
       files.add(`${c.repo}:${f.path}`);
       if (isGenerated(f.path)) continue;
