@@ -8,7 +8,8 @@
   },
   "files": [
     "dist",
-    "assets"
+    "assets",
+    "man"
   ],
   "engines": {
     "node": ">=18.17"
@@ -50,5 +51,8 @@
   "homepage": "https://github.com/zlwaterfield/git-unwrapped#readme",
   "bugs": {
     "url": "https://github.com/zlwaterfield/git-unwrapped/issues"
-  }
+  },
+  "man": [
+    "./man/git-unwrapped.1"
+  ]
 }
