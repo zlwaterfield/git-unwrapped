@@ -75,6 +75,9 @@ const cover: Slide = {
         [
           c.dim(`Counting objects: ${fmt(s.totals.commits)} commits across ${s.totals.repos} repo${s.totals.repos === 1 ? '' : 's'}, done.`),
           c.dim(`Resolving deltas: ${c.green(`+${fmt(s.totals.additions)}`)} ${c.red(`-${fmt(s.totals.deletions)}`)}, done.`),
+          ...(s.github
+            ? [c.dim(`Fetching @${s.github.login}: ${c.hi(fmt(s.github.pullRequests))} PRs, ${c.hi(fmt(s.github.reviews))} reviews, ${c.hi(fmt(s.github.issues))} issues, done.`)]
+            : []),
           '',
           ...big.map((l, i) => (i === big.length - 1 ? `${l} ${bold(c.g4('commits'))}` : l)),
           '',
@@ -138,7 +141,7 @@ const momentum: Slide = {
     const maxMonth = Math.max(...s.months, 1);
     const barW = Math.min(46, ctx.w - 20);
     return [
-      prompt(ctx, 'git log --pretty=months', t),
+      prompt(ctx, 'git unwrapped --months', t),
       ...reveal(
         [
           '',
@@ -192,11 +195,11 @@ const repos: Slide = {
     const top = s.repos.slice(0, 8);
     const nameW = Math.min(36, Math.max(...top.map((r) => r.name.length), 8) + 2);
     return [
-      prompt(ctx, 'ls ~/repos --sort=commits', t),
+      prompt(ctx, 'git unwrapped --repos', t),
       ...reveal(
         [
           '',
-          `${c.dim('Committed to')} ${bold(c.hi(String(s.totals.repos)))} ${c.dim(`repos. Home base: ${top[0]?.name ?? ''}.`)}`,
+          `${c.dim('Committed to')} ${bold(c.hi(String(s.totals.repos)))} ${c.dim(`repo${s.totals.repos === 1 ? '' : 's'}. Home base: ${top[0]?.name ?? ''}.`)}`,
           '',
           c.dim(`${pad('repo', nameW)}${pad('commits', 10)}${pad('lines', 18)}Jan → Dec`),
           ...top.map(
@@ -220,7 +223,7 @@ const voice: Slide = {
     const words = s.words.slice(0, 10).map((w, i) => (i === 0 ? bold(c.yellow(w.name)) : c.fg(w.name)) + c.dim(` ${w.count}`));
     const wordLines = wrap(words.join('   '), ctx.w);
     return [
-      prompt(ctx, 'git log --format=%s | sort | uniq -c', t),
+      prompt(ctx, 'git unwrapped --messages', t),
       ...reveal(
         [
           '',
@@ -250,7 +253,7 @@ const collaborators: Slide = {
     const barW = Math.min(30, ctx.w - 40);
     const aiShare = s.aiCommits / Math.max(1, s.totals.commits);
     return [
-      prompt(ctx, 'git log --format="%(trailers:key=Co-authored-by)"', t),
+      prompt(ctx, 'git unwrapped --coauthors', t),
       ...reveal(
         [
           '',
@@ -280,7 +283,7 @@ const launches: Slide = {
   id: 'launches',
   needsStory: true,
   render(ctx, t) {
-    const cmd = 'git log --oneline --top-launches';
+    const cmd = 'git unwrapped --launches';
     const story = ctx.story;
     if (!story) return pending(ctx, cmd);
     const lines: string[] = [''];
@@ -364,7 +367,7 @@ const outro: Slide = {
   render(ctx, t) {
     const s = ctx.stats;
     const out = ctx.outputs;
-    const cmd = 'git push origin wrapped';
+    const cmd = 'git unwrapped --share';
     if (!out) return pending(ctx, cmd);
     const lines = [
       '',
@@ -380,11 +383,12 @@ const outro: Slide = {
   },
 };
 
-export function buildSlides(stats: Stats): Slide[] {
+/** The slides to play. `all` keeps slides that would be empty for this year, for flags that ask for one by name. */
+export function buildSlides(stats: Stats, opts: { all?: boolean } = {}): Slide[] {
   const slides = [cover, rhythm, momentum, languages];
-  if (stats.repos.length > 1) slides.push(repos);
+  if (opts.all || stats.repos.length > 1) slides.push(repos);
   slides.push(voice);
-  if (stats.coAuthors.length) slides.push(collaborators);
+  if (opts.all || stats.coAuthors.length) slides.push(collaborators);
   slides.push(launches, award, quarters, outro);
   return slides;
 }

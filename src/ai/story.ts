@@ -137,6 +137,9 @@ export function buildPrompt(stats: Stats, commits: Commit[]): string {
     ai_coauthored_commits: stats.aiCommits,
     co_authors: stats.coAuthors.slice(0, 5).map((c) => `${c.name} (${c.count})`),
     reverts: stats.reverts,
+    ...(stats.github
+      ? { github_pull_requests: stats.github.pullRequests, github_reviews: stats.github.reviews, github_issues: stats.github.issues }
+      : {}),
   };
   const selected = selectCommits(commits);
   const lines = selected.map((c) =>

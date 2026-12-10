@@ -48,8 +48,8 @@ h3{margin:0;color:var(--hi)}
 .legend{display:flex;align-items:center;gap:4px;justify-content:flex-end;margin-top:8px;font-size:11px;color:var(--dim)}
 .legend i{width:11px;height:11px;border-radius:2px;display:inline-block}
 .abar{display:grid;grid-template-columns:96px 1fr 72px;gap:12px;align-items:center;font-size:14px;padding:2px 0}
-.abar .track{height:14px;border-radius:3px;background:var(--bg2);overflow:hidden}
-.abar .fill{height:100%;border-radius:3px;background:var(--g4);width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.abar .track{display:block;height:14px;border-radius:3px;background:var(--bg2);overflow:hidden}
+.abar .fill{display:block;height:100%;border-radius:3px;background:var(--g4);width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
 .out.in .abar .fill{width:var(--w)}
 .abar.pk .fill{background:var(--yellow)}
 .abar b{text-align:right;color:var(--hi);font-weight:500}
@@ -163,7 +163,7 @@ const name=S.identity.name||U;
 
 /* cover */
 add('top','~',`git wrapped — ${name}`,`git unwrapped --since=${Y}-01-01`,`
-<div class="dim" style="margin-top:6px">Counting objects: ${fmt(S.totals.commits)} commits across ${S.totals.repos} repo${S.totals.repos===1?'':'s'}, done.<br>Resolving deltas: <span class="g">+${fmt(S.totals.additions)}</span> <span class="r">-${fmt(S.totals.deletions)}</span>, done.</div>
+<div class="dim" style="margin-top:6px">Counting objects: ${fmt(S.totals.commits)} commits across ${S.totals.repos} repo${S.totals.repos===1?'':'s'}, done.<br>Resolving deltas: <span class="g">+${fmt(S.totals.additions)}</span> <span class="r">-${fmt(S.totals.deletions)}</span>, done.${S.github?`<br>Fetching @${esc(S.github.login)}: <span class="hi">${fmt(S.github.pullRequests)}</span> PRs, <span class="hi">${fmt(S.github.reviews)}</span> reviews, <span class="hi">${fmt(S.github.issues)}</span> issues, done.`:''}</div>
 <div class="huge">${fmt(S.totals.commits)} <span>commits</span></div>
 <div class="dim">${ST.headline?esc(ST.headline):`${esc(name)}'s ${Y} in git`}</div>
 <div class="row">${[[S.totals.activeDays,'active days'],[S.streak.days+' days','longest streak'],[day(S.busiestDay.date),`busiest day (${S.busiestDay.count})`],[MON[S.busiestMonth.month],'busiest month'],[S.languages[0]?.name||'—','top language']].map(([v,l])=>`<div><b>${esc(typeof v==='number'?fmt(v):v)}</b><span>${esc(l)}</span></div>`).join('')}</div>
@@ -172,7 +172,7 @@ add('top','~',`git wrapped — ${name}`,`git unwrapped --since=${Y}-01-01`,`
 
 /* launches */
 if(ST.launches.length){
-  add('launches','launches','git log — launches','git log --oneline --top-launches',`
+  add('launches','launches','git wrapped — launches','git unwrapped --launches',`
 <h2>What you shipped.</h2>
 <div class="log">${ST.launches.map(l=>`<details><summary><span class="y">${esc(l.commits.at(-1)||'')}</span> <span class="p">feat:</span> <span class="hi">${esc(l.title)}</span><span class="ds">${esc(l.description)}${l.start?` · ${day(l.start)}${l.end&&l.end!==l.start?' → '+day(l.end):''}`:''}${S.repos.length>1&&l.repo?` · ${esc(l.repo)}`:''}</span></summary><ul>${l.commits.map(h=>byHash[h]?`<li><span class="y">${h}</span> ${esc(byHash[h].subject)} <span class="dim">${day(byHash[h].date)}</span></li>`:'').join('')}</ul></details>`).join('')}</div>
 <p class="dim" style="margin-top:14px"># click a launch to see its commits${ST.source==='rules'?' · run <span class="g">git unwrapped login</span> and Claude will name these properly':''}</p>`);
@@ -186,7 +186,7 @@ ${ST.roast?`<div class="cmt"># ${esc(ST.roast)}</div>`:''}`);
 
 /* months */
 const mx=Math.max(...S.months);
-add('months','months','zsh — log',`git log --since=${Y}-01-01 --format=%ad --date=format:%b | uniq -c`,`
+add('months','months','zsh — months','git unwrapped --months',`
 <h2>Your biggest month was <span class="y">${MON[S.busiestMonth.month]}</span>.</h2>
 <div>${S.months.map((v,i)=>bar(MON[i],v,mx,v===mx?'pk':'')).join('')}</div>
 <p class="dim" style="margin-top:14px"># longest streak: ${S.streak.days} days (${day(S.streak.start)} → ${day(S.streak.end)}) · first commit ${S.first?`<span class="y">${S.first.hash}</span> on ${day(S.first.date)}`:'—'}</p>`);
@@ -212,7 +212,7 @@ if(S.languages.length){
 
 /* repos */
 if(S.repos.length>1){
-  add('repos','repos','zsh — ls','ls ~/code --sort=commits',`
+  add('repos','repos','zsh — repos','git unwrapped --repos',`
 <h2>${S.repos.length} repos. Home base: <span class="b">${esc(S.repos[0].name)}</span>.</h2>
 <div class="ls">${S.repos.slice(0,12).map(r=>{const m=Math.max(...r.months,1);return `<div><span class="n">${esc(r.name)}</span><span class="hi">${fmt(r.commits)}</span><span><span class="g">+${fmt(r.additions)}</span> <span class="r">-${fmt(r.deletions)}</span></span><span class="spark">${r.months.map(v=>`<i style="height:${v/m*100}%"></i>`).join('')}</span></div>`}).join('')}</div>`);
 }
@@ -224,7 +224,7 @@ add('quarters','quarters','zsh — quarters','git unwrapped --by-quarter',`
 
 /* voice */
 const types=S.types.filter(t=>t.name!=='other').slice(0,8), tm=types[0]?.count||1;
-add('voice','voice','zsh — messages','git log --format=%s | sort | uniq -c',`
+add('voice','voice','zsh — messages','git unwrapped --messages',`
 <h2>How you write commits.</h2>
 <div>${types.map(t=>bar(t.name+':',t.count,tm,'',TYPE_COLORS[t.name]||'')).join('')}</div>
 <div class="dim" style="margin-top:22px">Favorite words:</div>
@@ -234,20 +234,20 @@ add('voice','voice','zsh — messages','git log --format=%s | sort | uniq -c',`
 /* co-authors */
 if(S.coAuthors.length){
   const cm=S.coAuthors[0].count;
-  add('coauthors','co-authors','zsh — trailers','git log --format="%(trailers:key=Co-authored-by)"',`
+  add('coauthors','co-authors','zsh — co-authors','git unwrapped --coauthors',`
 <h2>${S.aiCommits?`${fmt(S.aiCommits)} commits (${pct(S.aiCommits/S.totals.commits)}) were co-authored with <span class="p">AI</span>.`:'You had company.'}</h2>
 <div>${S.coAuthors.map(a=>bar((a.ai?'✦ ':'')+esc(a.name.length>14?a.name.slice(0,13)+'…':a.name),a.count,cm,'',a.ai?'var(--purple)':'var(--blue)')).join('')}</div>`);
 }
 
 /* explore */
-add('log','search','zsh — log','git log --grep',`
+add('log','search','zsh — log',`git log --oneline --since=${Y}-01-01`,`
 <h2>Every commit, searchable.</h2>
 <label class="search"><span class="g">/</span><input id="q" type="search" placeholder="search ${fmt(D.commits.length)} commits: a word, a hash or a month like 2026-03" aria-label="Search commits"></label>
 <div class="results" id="results"></div><p class="dim" id="count" style="margin-top:10px"></p>`);
 
 /* share */
 if(D.cards.length){
-  add('share','share','zsh — share','git push origin wrapped',`
+  add('share','share','zsh — share','git unwrapped --share',`
 <h2>Share it.</h2>
 <p class="dim">Download a card and post it. These were saved next to this page, too.</p>
 <div class="cards">${D.cards.filter(c=>!c.includes('carousel')).map(c=>`<a href="${esc(c)}" download><img src="${esc(c)}" alt="git wrapped share card" loading="lazy"></a>`).join('')}</div>

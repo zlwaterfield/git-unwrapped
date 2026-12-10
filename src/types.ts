@@ -11,6 +11,8 @@ export interface Commit {
   additions: number;
   deletions: number;
   files: { path: string; additions: number; deletions: number }[];
+  /** Set for commits read from GitHub, whose file list isn't available: their lines count toward this language. */
+  language?: { name: string; color: string };
 }
 
 export interface Identity {
@@ -124,6 +126,16 @@ export interface Stats {
   first: CommitRef | null;
   last: CommitRef | null;
   archetypes: Archetype[];
+  github?: GitHubTotals;
+}
+
+export interface GitHubTotals {
+  login: string;
+  contributions: number;
+  pullRequests: number;
+  reviews: number;
+  issues: number;
+  privateContributions: number;
 }
 
 export interface Wrapped {

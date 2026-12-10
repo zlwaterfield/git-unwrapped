@@ -198,7 +198,7 @@ export function storySvg(stats: Stats, story: Story, user: string): string {
   });
   let ly = by + bh + 90;
   if (story.launches.length && ly < H - 260) {
-    parts.push(text(64, ly, '$ git log --oneline --top-launches', 26, P.dim));
+    parts.push(text(64, ly, '$ git unwrapped --launches', 26, P.dim));
     ly += 52;
     for (const l of story.launches.slice(0, 3)) {
       if (ly > H - 200) break;
@@ -267,7 +267,7 @@ function rhythmSlide(stats: Stats): string {
 }
 
 function launchesSlide(story: Story): string {
-  const parts = [prompt('git log --oneline --top-launches'), text(64, 240, 'What I shipped', 56, P.hi, 800)];
+  const parts = [prompt('git unwrapped --launches'), text(64, 240, 'What I shipped', 56, P.hi, 800)];
   let y = 330;
   for (const l of story.launches.slice(0, 5)) {
     if (y > SQ - 200) break;
