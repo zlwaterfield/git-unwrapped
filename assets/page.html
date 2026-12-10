@@ -162,7 +162,7 @@ const add=(id,label,title,cmd,body)=>{app.append($(win(id,title,cmd,body)));nav.
 const name=S.identity.name||U;
 
 /* cover */
-add('top','~',`git wrapped — ${name}`,`git wrapped --since=${Y}-01-01`,`
+add('top','~',`git wrapped — ${name}`,`git unwrapped --since=${Y}-01-01`,`
 <div class="dim" style="margin-top:6px">Counting objects: ${fmt(S.totals.commits)} commits across ${S.totals.repos} repo${S.totals.repos===1?'':'s'}, done.<br>Resolving deltas: <span class="g">+${fmt(S.totals.additions)}</span> <span class="r">-${fmt(S.totals.deletions)}</span>, done.</div>
 <div class="huge">${fmt(S.totals.commits)} <span>commits</span></div>
 <div class="dim">${ST.headline?esc(ST.headline):`${esc(name)}'s ${Y} in git`}</div>
@@ -175,13 +175,13 @@ if(ST.launches.length){
   add('launches','launches','git log — launches','git log --oneline --top-launches',`
 <h2>What you shipped.</h2>
 <div class="log">${ST.launches.map(l=>`<details><summary><span class="y">${esc(l.commits.at(-1)||'')}</span> <span class="p">feat:</span> <span class="hi">${esc(l.title)}</span><span class="ds">${esc(l.description)}${l.start?` · ${day(l.start)}${l.end&&l.end!==l.start?' → '+day(l.end):''}`:''}${S.repos.length>1&&l.repo?` · ${esc(l.repo)}`:''}</span></summary><ul>${l.commits.map(h=>byHash[h]?`<li><span class="y">${h}</span> ${esc(byHash[h].subject)} <span class="dim">${day(byHash[h].date)}</span></li>`:'').join('')}</ul></details>`).join('')}</div>
-<p class="dim" style="margin-top:14px"># click a launch to see its commits${ST.source==='rules'?' · run <span class="g">git wrapped login</span> and Claude will name these properly':''}</p>`);
+<p class="dim" style="margin-top:14px"># click a launch to see its commits${ST.source==='rules'?' · run <span class="g">git unwrapped login</span> and Claude will name these properly':''}</p>`);
 }
 
 /* award */
-add('award','award','git wrapped — award','git wrapped --award',`
+add('award','award','git wrapped — award','git unwrapped --award',`
 <div class="ach"><div class="t">★ ACHIEVEMENT UNLOCKED</div><h3>${esc(ST.award.title)}</h3><div>${ST.award.bullets.map(b=>'› '+esc(b)).join('<br>')}</div></div>
-${ST.runnerUp.title?`<div class="cmt">$ git wrapped --runner-up<br><span class="hi">${esc(ST.runnerUp.title)}</span>${ST.runnerUp.line?': '+esc(ST.runnerUp.line):''}</div>`:''}
+${ST.runnerUp.title?`<div class="cmt">$ git unwrapped --runner-up<br><span class="hi">${esc(ST.runnerUp.title)}</span>${ST.runnerUp.line?': '+esc(ST.runnerUp.line):''}</div>`:''}
 ${ST.roast?`<div class="cmt"># ${esc(ST.roast)}</div>`:''}`);
 
 /* months */
@@ -194,7 +194,7 @@ add('months','months','zsh — log',`git log --since=${Y}-01-01 --format=%ad --d
 /* clock */
 const hm=Math.max(...S.hours,1);
 const wm=Math.max(...S.weekdays,1);
-add('clock','clock','zsh — clock','git wrapped --clock',`
+add('clock','clock','zsh — clock','git unwrapped --clock',`
 <h2>You're a <span class="y">${esc(S.chronotype.title)}</span>. Peak hour: ${h12(S.chronotype.peakHour)}.</h2>
 <div class="clock">${S.hours.map((v,i)=>`<i class="${i===S.chronotype.peakHour?'pk':(i>=22||i<5)?'n':''}" style="--h:${v/hm*100}%" title="${h12(i)}: ${v} commits"></i>`).join('')}</div>
 <div class="clock-ax"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span></div>
@@ -204,7 +204,7 @@ add('clock','clock','zsh — clock','git wrapped --clock',`
 /* languages */
 if(S.languages.length){
   const lm=S.languages[0].share;
-  add('languages','languages','zsh — languages','git wrapped --languages',`
+  add('languages','languages','zsh — languages','git unwrapped --languages',`
 <h2>Mostly <span style="color:${S.languages[0].color}">${esc(S.languages[0].name)}</span>.</h2>
 <div>${S.languages.slice(0,10).map(l=>`<div class="abar"><span style="color:${l.color}">${esc(l.name)}</span><span class="track"><span class="fill" style="--w:${l.share/lm*100}%;background:${l.color}"></span></span><b>${pct(l.share)}</b></div>`).join('')}</div>
 <p class="dim" style="margin-top:14px"># ${fmt(S.totals.files)} files touched${S.biggest?` · biggest commit <span class="y">${S.biggest.hash}</span> "${esc(strip(S.biggest.subject))}" (+${fmt(S.biggest.additions)} -${fmt(S.biggest.deletions)})`:''}</p>`);
@@ -218,7 +218,7 @@ if(S.repos.length>1){
 }
 
 /* quarters */
-add('quarters','quarters','zsh — quarters','git wrapped --by-quarter',`
+add('quarters','quarters','zsh — quarters','git unwrapped --by-quarter',`
 <h2>The year in four quarters.</h2>
 <div class="qs">${ST.quarters.map((q,i)=>`<div class="q" style="--qc:${['var(--blue)','var(--purple)','var(--orange)','var(--g4)'][i]}"><div class="h">${esc(q.label)}</div><div class="hl">${esc(q.headline)}</div><ul>${q.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul></div>`).join('')}</div>`);
 

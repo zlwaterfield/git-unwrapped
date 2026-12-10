@@ -14,11 +14,11 @@ Yep, it's another Wrapped. Your music app got one, your bank got one, and now yo
 npx git-unwrapped
 ```
 
-Or install it once and it becomes a git command:
+Or install it once and it becomes a git command, `git unwrapped`:
 
 ```sh
 npm i -g git-unwrapped
-git wrapped
+git unwrapped
 ```
 
 <p align="center">
@@ -101,7 +101,7 @@ Before the first call it shows exactly what it will send and the estimated cost,
 
 ```
 npx git-unwrapped [options]
-git wrapped [options]        once installed globally: npm i -g git-unwrapped
+git unwrapped [options]        once installed globally: npm i -g git-unwrapped
 
 login                save an Anthropic API key
 logout               delete the saved key

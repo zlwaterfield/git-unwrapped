@@ -117,7 +117,7 @@ export function landscapeSvg(stats: Stats, story: Story, user: string): string {
   const parts = [
     chrome(W, H, `git wrapped — ${name}`),
     text(56, 100, `${user}@main`, 20, P.green, 500) +
-      text(56 + (user.length + 6) * 12, 100, `~ $ git wrapped --since=${stats.year}-01-01`, 20, P.fg),
+      text(56 + (user.length + 6) * 12, 100, `~ $ git unwrapped --since=${stats.year}-01-01`, 20, P.fg),
     text(52, 120 + numSize, commits, numSize, P.hi, 800),
     text(56 + commits.length * numSize * 0.6 + 8, 120 + numSize, 'commits', 40, P.g4, 800),
     text(56, 120 + numSize + 44, fit(`+${fmt(stats.totals.additions)} −${fmt(stats.totals.deletions)} lines · ${stats.totals.activeDays} active days · ${stats.totals.repos} repo${stats.totals.repos === 1 ? '' : 's'}`, 18, 640), 18, P.dim),
@@ -167,7 +167,7 @@ export function storySvg(stats: Stats, story: Story, user: string): string {
   const numSize = commits.length > 6 ? 180 : 220;
   const parts = [
     chrome(W, H, `git wrapped — ${name}`, 1.4),
-    text(64, 200, `$ git wrapped --since=${stats.year}-01-01`, 30, P.fg),
+    text(64, 200, `$ git unwrapped --since=${stats.year}-01-01`, 30, P.fg),
     text(64, 290, String(stats.year), 44, P.dim, 700),
     text(56, 290 + numSize, commits, numSize, P.hi, 800),
     text(64, 290 + numSize + 110, 'commits', 72, P.g4, 800),
@@ -226,7 +226,7 @@ function coverSlide(stats: Stats): string {
   const commits = fmt(stats.totals.commits);
   const size = commits.length > 6 ? 200 : 240;
   const parts = [
-    prompt(`git wrapped --since=${stats.year}-01-01`),
+    prompt(`git unwrapped --since=${stats.year}-01-01`),
     text(56, 230 + size, commits, size, P.hi, 800),
     text(64, 230 + size + 84, 'commits', 72, P.g4, 800),
     text(64, 230 + size + 140, fit(`+${fmt(stats.totals.additions)} −${fmt(stats.totals.deletions)} lines · ${stats.totals.activeDays} active days`, 28, SQ - 128), 28, P.dim),
@@ -242,7 +242,7 @@ function coverSlide(stats: Stats): string {
 }
 
 function rhythmSlide(stats: Stats): string {
-  const parts = [prompt('git wrapped --clock'), text(64, 250, `You're a ${stats.chronotype.title}.`, 56, P.yellow, 800)];
+  const parts = [prompt('git unwrapped --clock'), text(64, 250, `You're a ${stats.chronotype.title}.`, 56, P.yellow, 800)];
   parts.push(text(64, 300, `Peak hour ${hour12(stats.chronotype.peakHour)} · ${Math.round(stats.weekendShare * 100)}% on weekends · ${Math.round(stats.nightShare * 100)}% after 10pm`, 24, P.dim));
   const maxH = Math.max(...stats.hours, 1);
   const barW = 34;
@@ -252,7 +252,7 @@ function rhythmSlide(stats: Stats): string {
     parts.push(`<rect x="${64 + i * (barW + 5.3)}" y="${540 - h}" width="${barW}" height="${Math.max(h, 2)}" rx="4" fill="${v ? color : P.bg2}"/>`);
   });
   ['12am', '6am', '12pm', '6pm'].forEach((l, i) => parts.push(text(64 + i * 6 * (barW + 5.3), 578, l, 20, P.dim)));
-  parts.push(text(64, 660, '$ git wrapped --languages', 26, P.dim));
+  parts.push(text(64, 660, '$ git unwrapped --languages', 26, P.dim));
   const langs = stats.languages.slice(0, 4);
   const top = langs[0]?.share ?? 1;
   langs.forEach((l, i) => {
