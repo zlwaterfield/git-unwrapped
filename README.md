@@ -1,24 +1,24 @@
 <p align="center">
-  <img src="docs/images/banner.png" alt="git wrapped: your year in git, wrapped" width="820">
+  <img src="docs/images/banner.png" alt="git unwrapped: your year in git, wrapped" width="820">
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@zlwaterfield/git-wrapped"><img src="https://img.shields.io/npm/v/@zlwaterfield/git-wrapped?color=39d353&labelColor=0d1117" alt="npm version"></a>
-  <a href="https://github.com/zlwaterfield/git-wrapped/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/zlwaterfield/git-wrapped/ci.yml?branch=main&labelColor=0d1117" alt="CI"></a>
+  <a href="https://www.npmjs.com/package/git-unwrapped"><img src="https://img.shields.io/npm/v/git-unwrapped?color=39d353&labelColor=0d1117" alt="npm version"></a>
+  <a href="https://github.com/zlwaterfield/git-unwrapped/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/zlwaterfield/git-unwrapped/ci.yml?branch=main&labelColor=0d1117" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-e3b341?labelColor=0d1117" alt="MIT license"></a>
 </p>
 
 Yep, it's another Wrapped. Your music app got one, your bank got one, and now your commits get one too. The difference: this one runs on your machine and doesn't tell anyone anything.
 
 ```sh
-npx @zlwaterfield/git-wrapped
+npx git-unwrapped
 ```
 
-Or install it once and it becomes a git command:
+Or install it once and it becomes a git command, `git unwrapped`:
 
 ```sh
-npm i -g @zlwaterfield/git-wrapped
-git wrapped
+npm i -g git-unwrapped
+git unwrapped
 ```
 
 <p align="center">
@@ -28,7 +28,7 @@ git wrapped
 Run it inside a repo, or point it at the folder where your side projects go to die:
 
 ```sh
-npx @zlwaterfield/git-wrapped --path ~/code
+npx git-unwrapped --path ~/code
 ```
 
 Press `→` or space for the next slide, `←` to go back, `o` to open your page and `q` to quit. Everything is saved to `~/git-wrapped-<year>/`.
@@ -86,10 +86,10 @@ The built-in story is fine. Claude's is better. With an Anthropic API key, Claud
 - a **recap of each quarter**, a headline for your year and a gentle roast
 
 1. Create a key at [platform.claude.com/settings/keys](https://platform.claude.com/settings/keys).
-2. Run `npx @zlwaterfield/git-wrapped login` and paste it in. It's saved only on your machine, in `~/.config/git-wrapped/config.json`, readable only by you. `ANTHROPIC_API_KEY` in your environment works too.
-3. Run `npx @zlwaterfield/git-wrapped` again.
+2. Run `npx git-unwrapped login` and paste it in. It's saved only on your machine, in `~/.config/git-wrapped/config.json`, readable only by you. `ANTHROPIC_API_KEY` in your environment works too.
+3. Run `npx git-unwrapped` again.
 
-Before the first call it shows exactly what it will send and the estimated cost, then asks you to confirm. A run usually costs a few cents to about $0.30 on `claude-opus-5-5`, billed to your own Anthropic account. The answer is cached, so re-runs are free. Delete the key with `npx @zlwaterfield/git-wrapped logout`.
+Before the first call it shows exactly what it will send and the estimated cost, then asks you to confirm. A run usually costs a few cents to about $0.30 on `claude-opus-5-5`, billed to your own Anthropic account. The answer is cached, so re-runs are free. Delete the key with `npx git-unwrapped logout`.
 
 | Sent to Claude | Never sent |
 |---|---|
@@ -100,8 +100,8 @@ Before the first call it shows exactly what it will send and the estimated cost,
 ## Options
 
 ```
-npx @zlwaterfield/git-wrapped [options]
-git wrapped [options]        once installed globally: npm i -g @zlwaterfield/git-wrapped
+npx git-unwrapped [options]
+git unwrapped [options]        once installed globally: npm i -g git-unwrapped
 
 login                save an Anthropic API key
 logout               delete the saved key

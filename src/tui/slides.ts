@@ -70,7 +70,7 @@ const cover: Slide = {
     const big = bigWidth(fmt(s.totals.commits)) + 10 <= ctx.w ? bigText(num) : [bold(c.hi(num))];
     const compact = ctx.w < 110;
     return [
-      prompt(ctx, `git wrapped --since=${s.year}-01-01`, t, 0.25),
+      prompt(ctx, `git unwrapped --since=${s.year}-01-01`, t, 0.25),
       ...reveal(
         [
           c.dim(`Counting objects: ${fmt(s.totals.commits)} commits across ${s.totals.repos} repo${s.totals.repos === 1 ? '' : 's'}, done.`),
@@ -109,7 +109,7 @@ const rhythm: Slide = {
     const maxDay = Math.max(...s.weekdays, 1);
     const barW = Math.min(40, ctx.w - 20);
     return [
-      prompt(ctx, 'git wrapped --clock', t),
+      prompt(ctx, 'git unwrapped --clock', t),
       ...reveal(
         [
           '',
@@ -166,7 +166,7 @@ const languages: Slide = {
     const maxShare = top[0]?.share ?? 1;
     const barW = Math.min(44, ctx.w - 30);
     return [
-      prompt(ctx, 'git wrapped --languages', t),
+      prompt(ctx, 'git unwrapped --languages', t),
       ...reveal(
         [
           '',
@@ -289,7 +289,7 @@ const launches: Slide = {
       lines.push(`${c.yellow(l.commits.at(-1) ?? '')} ${c.purple('feat:')} ${bold(c.hi(truncate(l.title, ctx.w - 16)))}`);
       for (const d of wrap(l.description, ctx.w - 8).slice(0, 2)) lines.push(`        ${c.dim(d)}`);
     }
-    if (story.source === 'rules') lines.push('', c.dim('# Set an Anthropic API key and Claude will name these for you: git wrapped login'));
+    if (story.source === 'rules') lines.push('', c.dim('# Set an Anthropic API key and Claude will name these for you: git unwrapped login'));
     return [prompt(ctx, cmd, t), ...reveal(lines, t)];
   },
 };
@@ -298,7 +298,7 @@ const award: Slide = {
   id: 'award',
   needsStory: true,
   render(ctx, t) {
-    const cmd = 'git wrapped --award';
+    const cmd = 'git unwrapped --award';
     const story = ctx.story;
     if (!story) return pending(ctx, cmd);
     const inner = Math.min(70, ctx.w - 4);
@@ -330,7 +330,7 @@ const quarters: Slide = {
   id: 'quarters',
   needsStory: true,
   render(ctx, t) {
-    const cmd = 'git wrapped --by-quarter';
+    const cmd = 'git unwrapped --by-quarter';
     const story = ctx.story;
     if (!story) return pending(ctx, cmd);
     const colors = [C.blue, C.purple, C.orange, C.g4];
@@ -374,7 +374,7 @@ const outro: Slide = {
       ...out.cards.map((p, i) => `${c.dim(i === 0 ? 'Share cards ' : '            ')} ${c.blue(tilde(p))}`),
       '',
       ...(ctx.interactive ? [`${c.dim('Press')} ${bold(c.hi('o'))} ${c.dim('to open your page,')} ${bold(c.hi('q'))} ${c.dim('to quit.')}`, ''] : []),
-      c.dim('Share it: post a card with #gitwrapped. Get yours: npx @zlwaterfield/git-wrapped'),
+      c.dim('Share a card. Get yours: npx git-unwrapped'),
     ];
     return [prompt(ctx, cmd, t), ...reveal(lines, t)];
   },

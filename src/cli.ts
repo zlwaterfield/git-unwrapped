@@ -26,10 +26,10 @@ const HELP = `
 ${bold('git wrapped')} — your year in git, wrapped.
 
 ${bold('Usage')}
-  npx @zlwaterfield/git-wrapped [options]        run it inside a repo, or point it at a folder of repos
-  git wrapped [options]            the same, once installed with npm i -g @zlwaterfield/git-wrapped
-  git wrapped login                save an Anthropic API key so Claude can write your story
-  git wrapped logout               delete the saved key
+  npx git-unwrapped [options]        run it inside a repo, or point it at a folder of repos
+  git unwrapped [options]            the same, once installed with npm i -g git-unwrapped
+  git unwrapped login                save an Anthropic API key so Claude can write your story
+  git unwrapped logout               delete the saved key
 
 ${bold('Options')}
   --path <dir>        scan every git repo under <dir> (default: the current repo)
@@ -174,7 +174,7 @@ of each quarter. You bring your own Anthropic API key; a run usually costs a few
     return true;
   } catch (error) {
     check.stop();
-    if (error instanceof Anthropic.AuthenticationError) console.log(c.red('That key was rejected. Check it and run git wrapped login again.'));
+    if (error instanceof Anthropic.AuthenticationError) console.log(c.red('That key was rejected. Check it and run git unwrapped login again.'));
     else if (error instanceof Anthropic.APIError) console.log(c.red(`Anthropic returned ${error.status}: ${error.message}`));
     else console.log(c.red(`Couldn't reach Anthropic: ${(error as Error).message}`));
     return false;
@@ -218,7 +218,7 @@ async function decideAi(opts: { noAi: boolean; yes: boolean; model: string; prom
     estimate = `about $${usd.toFixed(2)} (${tokens.toLocaleString('en-US')} input tokens)`;
   } catch (error) {
     if (error instanceof Anthropic.AuthenticationError) {
-      console.error(c.red('Your Anthropic key was rejected. Run git wrapped login to replace it.'));
+      console.error(c.red('Your Anthropic key was rejected. Run git unwrapped login to replace it.'));
       return 'rules';
     }
   }
@@ -239,7 +239,7 @@ async function main() {
   try {
     args = parse();
   } catch (error) {
-    console.error(`${(error as Error).message}\nRun git wrapped --help for options.`);
+    console.error(`${(error as Error).message}\nRun git unwrapped --help for options.`);
     process.exit(2);
   }
   setColorMode(detectColorMode());
@@ -249,7 +249,7 @@ async function main() {
   if (args.command === 'login') return void (await login(model));
   if (args.command === 'logout') return console.log(forgetKey() ? 'Deleted your saved key.' : 'No saved key to delete.');
   if (args.command && args.command !== 'help') {
-    console.error(`Unknown command "${args.command}". Run git wrapped --help.`);
+    console.error(`Unknown command "${args.command}". Run git unwrapped --help.`);
     process.exit(2);
   }
   if (args.command === 'help') return console.log(HELP);
@@ -268,7 +268,7 @@ async function main() {
   const repos = root ? [root] : findRepos(args.path ?? cwd);
   if (repos.length === 0) {
     console.error(
-      `${bold('No git repos found here.')}\nRun it inside a repo, or point it at a folder that holds your repos:\n\n  ${c.green('npx @zlwaterfield/git-wrapped --path ~/code')}\n`,
+      `${bold('No git repos found here.')}\nRun it inside a repo, or point it at a folder that holds your repos:\n\n  ${c.green('npx git-unwrapped --path ~/code')}\n`,
     );
     process.exit(1);
   }
@@ -295,7 +295,7 @@ async function main() {
     const top = repos[0] ? await topAuthors(repos[0], year) : [];
     if (top.length) {
       console.error(`\nTop authors in ${repos[0]}:\n${top.map((t) => `  ${t}`).join('\n')}`);
-      console.error(`\nIf one of these is you, run: ${c.green('npx @zlwaterfield/git-wrapped --author "<email or name>"')}`);
+      console.error(`\nIf one of these is you, run: ${c.green('npx git-unwrapped --author "<email or name>"')}`);
     }
     process.exit(1);
   }
@@ -319,7 +319,7 @@ async function main() {
     mode === 'ai'
       ? writeStory({ client: getClient(), model, stats, commits, onProgress: (s) => (storyStatus = s) }).catch((error: unknown) => {
           if (error instanceof StoryRefused) storyNote = 'Claude declined to write this one, so you got the built-in story.';
-          else if (error instanceof Anthropic.AuthenticationError) storyNote = 'Your Anthropic key was rejected (run git wrapped login). Used the built-in story.';
+          else if (error instanceof Anthropic.AuthenticationError) storyNote = 'Your Anthropic key was rejected (run git unwrapped login). Used the built-in story.';
           else if (error instanceof Anthropic.RateLimitError) storyNote = 'Anthropic rate-limited the request. Used the built-in story; try again in a minute.';
           else if (error instanceof Anthropic.APIError) storyNote = `Anthropic returned ${error.status}. Used the built-in story.`;
           else storyNote = `Claude's story failed (${(error as Error).message}). Used the built-in story.`;
@@ -378,7 +378,7 @@ async function main() {
   if (s?.source === 'ai' && s.costUsd) console.log(`  ${c.dim(`Claude (${s.model}) cost about $${s.costUsd.toFixed(2)}`)}`);
   if (storyNote) console.log(`  ${fg(C.yellow, storyNote)}`);
   if (s?.source === 'rules' && !storyNote && mode === 'rules' && !args['no-ai'])
-    console.log(`  ${c.dim('Tip: run')} ${c.green('git wrapped login')} ${c.dim('and Claude will write your launches and award.')}`);
+    console.log(`  ${c.dim('Tip: run')} ${c.green('git unwrapped login')} ${c.dim('and Claude will write your launches and award.')}`);
   if (args.open && !opened) openPath(result.html);
 }
 
