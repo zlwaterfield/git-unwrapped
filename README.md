@@ -64,7 +64,7 @@ It reads your 40 most active repos this year, including private and organization
 - **A token in your shell.** `GITHUB_TOKEN` or `GH_TOKEN` wins over your `gh` login. Unset it, or give that token access to your private repos.
 - **No `repo` scope.** Run `gh auth refresh -s repo,read:org`.
 - **Organization access.** Approve SSO when GitHub asks. If repos are still hidden, an org admin may need to allow the GitHub CLI.
-- **GitHub doesn't count the commits.** It only counts commits on a repo's default branch, made with an email on your GitHub account. Add that email to your GitHub account, or point `--path` at repos you've cloned, which always count.
+- **Commits not linked to your account.** It reads commits on each repo's default branch that were made with an email on your GitHub account. Add the missing email to your GitHub account, or point `--path` at repos you've cloned, which always count.
 
 ### Claude
 

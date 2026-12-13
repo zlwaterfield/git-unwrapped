@@ -59,7 +59,7 @@ export function privateHint(o: { hidden: number; privateRepos: number; source: T
   if (scopes && !scopes.includes('repo')) return `${lead} Your gh login can't read private repos. Run: gh auth refresh -s repo,read:org`;
   if (hidden > 0)
     return `${lead} They're in organization repos your gh login isn't allowed into. Run gh auth refresh -s repo,read:org and approve SSO for each organization if asked. If they're still hidden, an org admin may need to allow the GitHub CLI under the org's third-party access settings.`;
-  return `${lead} If you expected some: GitHub only counts commits on a repo's default branch, made with an email on your GitHub account. For organization repos, run gh auth refresh -s repo,read:org and approve SSO if asked. Repos you've cloned always count with --path. More: ${HELP_URL}`;
+  return `${lead} If you expected some: it reads commits on each repo's default branch made with an email on your GitHub account. For organization repos, run gh auth refresh -s repo,read:org and approve SSO if asked. Repos you've cloned always count with --path. More: ${HELP_URL}`;
 }
 
 type Fetch = typeof fetch;
