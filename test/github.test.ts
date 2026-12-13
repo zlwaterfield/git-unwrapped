@@ -15,7 +15,7 @@ const overview = {
       totalIssueContributions: 40,
       restrictedContributionsCount: 25,
       commitContributionsByRepository: [
-        { repository: { nameWithOwner: 'ada/engine', isPrivate: true, primaryLanguage: { name: 'Rust', color: '#dea584' } }, contributions: { totalCount: 3 } },
+        { repository: { nameWithOwner: 'ada/engine', isPrivate: false, primaryLanguage: { name: 'Rust', color: '#dea584' } }, contributions: { totalCount: 3 } },
       ],
     },
   },
@@ -56,16 +56,43 @@ const pages = [
   },
 ];
 
-function fakeFetch(): { fetchImpl: typeof fetch; cursors: (string | null)[] } {
+const json = (body: unknown) => new Response(JSON.stringify(body));
+const repo = (nameWithOwner: string, pushedAt: string, isPrivate = true) => ({
+  nameWithOwner,
+  isPrivate,
+  pushedAt,
+  primaryLanguage: { name: 'TypeScript', color: '#3178c6' },
+});
+const onePage = (...nodes: ReturnType<typeof node>[]) => ({
+  repository: { defaultBranchRef: { target: { history: { pageInfo: { hasNextPage: false, endCursor: null }, nodes } } } },
+});
+
+/** A fake GitHub GraphQL API: `repos` answers the repo list, `counts` the commit counts, `histories` each repo's pages. */
+function fakeFetch(opts: { repos?: ReturnType<typeof repo>[]; counts?: Record<string, number>; histories?: Record<string, unknown[]> } = {}) {
   const cursors: (string | null)[] = [];
-  let page = 0;
+  const counted: string[] = [];
+  const histories: Record<string, unknown[]> = { 'ada/engine': [...pages], ...opts.histories };
   const fetchImpl = (async (_url: string, init: { body: string }) => {
-    const { query, variables } = JSON.parse(init.body) as { query: string; variables: { after?: string | null } };
-    if (query.includes('contributionsCollection')) return new Response(JSON.stringify({ data: overview }));
+    const { query, variables } = JSON.parse(init.body) as { query: string; variables: Record<string, string | null | undefined> };
+    if (query.includes('contributionsCollection')) return json({ data: overview });
+    if (query.includes('repositories(')) {
+      return json({ data: { viewer: { repositories: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: opts.repos ?? [] } } } });
+    }
+    if (query.includes('r0: repository')) {
+      const data: Record<string, unknown> = {};
+      for (let i = 0; `o${i}` in variables; i++) {
+        const name = `${variables[`o${i}`]}/${variables[`n${i}`]}`;
+        counted.push(name);
+        const n = opts.counts?.[name];
+        data[`r${i}`] = n === undefined ? null : { defaultBranchRef: { target: { history: { totalCount: n } } } };
+      }
+      // A repo GitHub won't open (say, behind SSO) fails on its own without failing the rest.
+      return json({ data, errors: [{ message: 'Resource protected by organization SAML enforcement.' }] });
+    }
     cursors.push(variables.after ?? null);
-    return new Response(JSON.stringify({ data: pages[page++] }));
+    return json({ data: histories[`${variables.owner}/${variables.name}`]?.shift() ?? onePage() });
   }) as unknown as typeof fetch;
-  return { fetchImpl, cursors };
+  return { fetchImpl, cursors, counted };
 }
 
 describe('fetchGitHubYear', () => {
@@ -79,7 +106,28 @@ describe('fetchGitHubYear', () => {
     expect(year.commits[0]?.date).toBe('2026-02-03T23:30:00-08:00');
     expect(year.commits[0]?.coAuthors).toEqual(['Claude <noreply@anthropic.com>']);
     expect(year.totals).toEqual({ login: 'ada', contributions: 900, pullRequests: 120, reviews: 300, issues: 40, privateContributions: 25 });
-    expect([year.repos, year.privateRepos, year.skippedRepos]).toEqual([1, 1, 0]);
+    expect([year.repos, year.privateRepos, year.skippedRepos]).toEqual([1, 0, 0]);
+  });
+
+  it('finds private repos that GitHub hides from its contribution data, by checking repos pushed this year', async () => {
+    const { fetchImpl, counted } = fakeFetch({
+      repos: [
+        repo('ada/engine', '2026-12-01T10:00:00Z', false),
+        repo('acme/secret', '2026-11-20T10:00:00Z'),
+        repo('acme/not-mine', '2026-06-01T10:00:00Z'),
+        repo('acme/sso-locked', '2026-05-01T10:00:00Z'),
+        repo('ada/last-year', '2025-08-01T10:00:00Z'),
+      ],
+      counts: { 'acme/secret': 2, 'acme/not-mine': 0 },
+      histories: { 'acme/secret': [onePage(node('d'.repeat(40), '2026-11-19T09:00:00Z', 'feat: secret plans'), node('e'.repeat(40), '2026-11-20T09:00:00Z', 'fix: secret plans'))] },
+    });
+
+    const year = await fetchGitHubYear({ token: 't', year: 2026, fetchImpl });
+
+    expect(counted).toEqual(['acme/secret', 'acme/not-mine', 'acme/sso-locked']);
+    expect([year.repos, year.privateRepos]).toEqual([2, 1]);
+    expect(year.commits.filter((c) => c.repo === 'acme/secret').map((c) => c.subject)).toEqual(['feat: secret plans', 'fix: secret plans']);
+    expect(year.commits.find((c) => c.repo === 'acme/secret')?.language?.name).toBe('TypeScript');
   });
 
   it('credits GitHub-only lines to the repo language and counts hours in local time', async () => {
@@ -111,13 +159,14 @@ describe('privateHint', () => {
   const hint = (o: Partial<Parameters<typeof privateHint>[0]>) =>
     privateHint({ hidden: 0, privateRepos: 0, source: 'gh', scopes: ['repo', 'read:org'], ...o });
 
-  it('says nothing when private repos came through and nothing is hidden', () => {
+  it('says nothing when private repos came through, even if GitHub reports some hidden', () => {
     expect(hint({ privateRepos: 2 })).toBeNull();
+    expect(hint({ privateRepos: 2, hidden: 4620 })).toBeNull();
   });
 
   it('blames an environment token before the gh login, even when GitHub reports nothing hidden', () => {
     expect(hint({ source: 'GITHUB_TOKEN' })).toContain('Unset GITHUB_TOKEN');
-    expect(hint({ source: 'GH_TOKEN', hidden: 10, privateRepos: 3 })).toContain('Unset GH_TOKEN');
+    expect(hint({ source: 'GH_TOKEN', hidden: 10 })).toContain('Unset GH_TOKEN');
   });
 
   it('asks for the repo scope when the gh login lacks it', () => {
@@ -125,7 +174,7 @@ describe('privateHint', () => {
   });
 
   it('points at organization access when contributions are hidden and the gh login has repo', () => {
-    expect(hint({ hidden: 10, privateRepos: 1 })).toContain('organization repos');
+    expect(hint({ hidden: 10 })).toContain('organization repos');
   });
 
   it('explains what GitHub counts when no private repos turn up and nothing is reported hidden', () => {

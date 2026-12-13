@@ -57,7 +57,7 @@ Sign in one of two ways. git unwrapped uses whichever it finds and never stores 
 
 If both are set, the token wins over your `gh` login.
 
-It reads your 40 most active repos this year. Add `--path ~/code` to combine them with your local repos; each commit counts once.
+It reads your 40 most active repos this year, including private and organization repos your login can open. Add `--path ~/code` to combine them with your local repos; each commit counts once.
 
 **Private repos missing?** It shows how many private repos it read, and prints the fix when none come through. The usual causes:
 
@@ -145,7 +145,7 @@ git unwrapped [options]      # after npm i -g git-unwrapped
 | Option | What it does |
 |---|---|
 | `--path <dir>` | Read every git repo under `<dir>`. Default: the repo you're in. |
-| `--github` | Also read your GitHub account: your 40 most active repos this year (cloned or not), plus PRs, reviews and issues. Needs your `gh` login or a `GITHUB_TOKEN` ([setup](#github)). |
+| `--github` | Also read your GitHub account: your 40 most active repos this year (cloned or not, private included), plus PRs, reviews and issues. Needs your `gh` login or a `GITHUB_TOKEN` ([setup](#github)). |
 | `--author <who>` | Also count commits by this email or name. Repeat it to add more. |
 | `--all-branches` | Count commits on every branch, not just the checked-out one. |
 
