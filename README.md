@@ -59,11 +59,12 @@ If both are set, the token wins over your `gh` login.
 
 It reads your 40 most active repos this year. Add `--path ~/code` to combine them with your local repos; each commit counts once.
 
-**Private repos missing?** It tells you when GitHub hides some. The fix is usually one of these:
+**Private repos missing?** It shows how many private repos it read, and prints the fix when none come through. The usual causes:
 
-- Unset `GITHUB_TOKEN` and `GH_TOKEN` so it uses your `gh` login, or give that token access to your private repos.
-- Run `gh auth refresh -s repo,read:org`.
-- Approve SSO for your organization when GitHub asks. If repos are still hidden, an org admin may need to allow the GitHub CLI.
+- **A token in your shell.** `GITHUB_TOKEN` or `GH_TOKEN` wins over your `gh` login. Unset it, or give that token access to your private repos.
+- **No `repo` scope.** Run `gh auth refresh -s repo,read:org`.
+- **Organization access.** Approve SSO when GitHub asks. If repos are still hidden, an org admin may need to allow the GitHub CLI.
+- **GitHub doesn't count the commits.** It only counts commits on a repo's default branch, made with an email on your GitHub account. Add that email to your GitHub account, or point `--path` at repos you've cloned, which always count.
 
 ### Claude
 

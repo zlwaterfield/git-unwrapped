@@ -39,14 +39,23 @@ export async function tokenScopes(token: string, fetchImpl: Fetch = fetch): Prom
   }
 }
 
-/** Why some private contributions were hidden, and how to fix it. */
-export function hiddenHint(hidden: number, source: Token['source'], scopes: string[] | null): string {
-  const n = hidden.toLocaleString('en-US');
+const HELP_URL = 'https://github.com/zlwaterfield/git-unwrapped#github';
+
+/**
+ * Why private repos are missing, and how to fix it, or null when nothing looks missing.
+ * GitHub only reports `hidden` (restricted contributions) when the user shares private
+ * contribution counts on their profile, so finding no private repos is checked too.
+ */
+export function privateHint(o: { hidden: number; privateRepos: number; source: Token['source']; scopes: string[] | null }): string | null {
+  const { hidden, privateRepos, source, scopes } = o;
+  if (hidden === 0 && privateRepos > 0) return null;
+  const lead = hidden > 0 ? `GitHub hid ${hidden.toLocaleString('en-US')} contributions in repos it can't show you.` : 'No private repos found.';
   if (source !== 'gh')
-    return `GitHub hid ${n} contributions in repos your ${source} can't read. Unset ${source} to use your gh login instead, or give that token access to your private repos.`;
-  if (scopes && !scopes.includes('repo'))
-    return `GitHub hid ${n} contributions: your gh login can't read private repos. Run: gh auth refresh -s repo,read:org`;
-  return `GitHub hid ${n} contributions in organization repos your gh login isn't allowed into. Run gh auth refresh -s repo,read:org and approve SSO for each organization if asked. If it's still hidden, an org admin may need to allow the GitHub CLI under the org's third-party access settings.`;
+    return `${lead} This run used ${source} from your shell, not your gh login. Unset ${source} to use gh instead, or give that token access to your private repos.`;
+  if (scopes && !scopes.includes('repo')) return `${lead} Your gh login can't read private repos. Run: gh auth refresh -s repo,read:org`;
+  if (hidden > 0)
+    return `${lead} They're in organization repos your gh login isn't allowed into. Run gh auth refresh -s repo,read:org and approve SSO for each organization if asked. If they're still hidden, an org admin may need to allow the GitHub CLI under the org's third-party access settings.`;
+  return `${lead} If you expected some: GitHub only counts commits on a repo's default branch, made with an email on your GitHub account. For organization repos, run gh auth refresh -s repo,read:org and approve SSO if asked. Repos you've cloned always count with --path. More: ${HELP_URL}`;
 }
 
 type Fetch = typeof fetch;
@@ -75,7 +84,7 @@ const OVERVIEW = `query($from: DateTime!, $to: DateTime!) {
       totalIssueContributions
       restrictedContributionsCount
       commitContributionsByRepository(maxRepositories: 100) {
-        repository { nameWithOwner primaryLanguage { name color } }
+        repository { nameWithOwner isPrivate primaryLanguage { name color } }
         contributions { totalCount }
       }
     }
@@ -109,7 +118,7 @@ interface Overview {
       totalIssueContributions: number;
       restrictedContributionsCount: number;
       commitContributionsByRepository: {
-        repository: { nameWithOwner: string; primaryLanguage: { name: string; color: string | null } | null };
+        repository: { nameWithOwner: string; isPrivate: boolean; primaryLanguage: { name: string; color: string | null } | null };
         contributions: { totalCount: number };
       }[];
     };
@@ -142,6 +151,9 @@ export interface GitHubYear {
   login: string;
   totals: GitHubTotals;
   commits: Commit[];
+  /** Repos GitHub counts commits in this year, and how many of those are private. */
+  repos: number;
+  privateRepos: number;
   /** Repos with commits this year that weren't read because of the cap. */
   skippedRepos: number;
 }
@@ -213,6 +225,8 @@ export async function fetchGitHubYear(opts: {
       privateContributions: cc.restrictedContributionsCount,
     },
     commits: commits.filter((c) => c.date.startsWith(String(year))),
+    repos: repos.length,
+    privateRepos: repos.filter((r) => r.repository.isPrivate).length,
     skippedRepos: Math.max(0, repos.length - picked.length),
   };
 }
