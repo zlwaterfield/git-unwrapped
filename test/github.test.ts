@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fetchGitHubYear, hiddenHint, mergeCommits } from '../src/github.js';
+import { fetchGitHubYear, mergeCommits, privateHint } from '../src/github.js';
 import { computeStats } from '../src/stats.js';
 import type { Commit } from '../src/types.js';
 
@@ -15,7 +15,7 @@ const overview = {
       totalIssueContributions: 40,
       restrictedContributionsCount: 25,
       commitContributionsByRepository: [
-        { repository: { nameWithOwner: 'ada/engine', primaryLanguage: { name: 'Rust', color: '#dea584' } }, contributions: { totalCount: 3 } },
+        { repository: { nameWithOwner: 'ada/engine', isPrivate: true, primaryLanguage: { name: 'Rust', color: '#dea584' } }, contributions: { totalCount: 3 } },
       ],
     },
   },
@@ -79,6 +79,7 @@ describe('fetchGitHubYear', () => {
     expect(year.commits[0]?.date).toBe('2026-02-03T23:30:00-08:00');
     expect(year.commits[0]?.coAuthors).toEqual(['Claude <noreply@anthropic.com>']);
     expect(year.totals).toEqual({ login: 'ada', contributions: 900, pullRequests: 120, reviews: 300, issues: 40, privateContributions: 25 });
+    expect([year.repos, year.privateRepos, year.skippedRepos]).toEqual([1, 1, 0]);
   });
 
   it('credits GitHub-only lines to the repo language and counts hours in local time', async () => {
@@ -106,16 +107,31 @@ describe('mergeCommits', () => {
   });
 });
 
-describe('hiddenHint', () => {
-  it('blames an environment token before the gh login', () => {
-    expect(hiddenHint(10, 'GITHUB_TOKEN', ['repo'])).toContain('Unset GITHUB_TOKEN');
+describe('privateHint', () => {
+  const hint = (o: Partial<Parameters<typeof privateHint>[0]>) =>
+    privateHint({ hidden: 0, privateRepos: 0, source: 'gh', scopes: ['repo', 'read:org'], ...o });
+
+  it('says nothing when private repos came through and nothing is hidden', () => {
+    expect(hint({ privateRepos: 2 })).toBeNull();
+  });
+
+  it('blames an environment token before the gh login, even when GitHub reports nothing hidden', () => {
+    expect(hint({ source: 'GITHUB_TOKEN' })).toContain('Unset GITHUB_TOKEN');
+    expect(hint({ source: 'GH_TOKEN', hidden: 10, privateRepos: 3 })).toContain('Unset GH_TOKEN');
   });
 
   it('asks for the repo scope when the gh login lacks it', () => {
-    expect(hiddenHint(10, 'gh', ['gist', 'read:org'])).toContain('gh auth refresh -s repo,read:org');
+    expect(hint({ scopes: ['gist', 'read:org'] })).toContain('gh auth refresh -s repo,read:org');
   });
 
-  it('points at organization access when the gh login already has repo', () => {
-    expect(hiddenHint(10, 'gh', ['repo', 'read:org'])).toContain('organization repos');
+  it('points at organization access when contributions are hidden and the gh login has repo', () => {
+    expect(hint({ hidden: 10, privateRepos: 1 })).toContain('organization repos');
+  });
+
+  it('explains what GitHub counts when no private repos turn up and nothing is reported hidden', () => {
+    const text = hint({});
+    expect(text).toContain('No private repos found');
+    expect(text).toContain('default branch');
+    expect(text).toContain('--path');
   });
 });

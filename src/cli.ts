@@ -9,7 +9,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { configDir, forgetKey, keySource, readConfig, writeConfig } from './ai/config.js';
 import { DEFAULT_MODEL, StoryRefused, buildPrompt, createClient, estimateCost, writeStory } from './ai/story.js';
 import { writeCards } from './card.js';
-import { GitHubError, fetchGitHubYear, findToken, hiddenHint, mergeCommits, tokenScopes } from './github.js';
+import { GitHubError, fetchGitHubYear, findToken, mergeCommits, privateHint, tokenScopes } from './github.js';
 import { collectCommits, detectIdentity, findRepos, hasGit, repoRoot, topAuthors } from './git.js';
 import { writeHtml } from './html.js';
 import { computeStats, dedupe, ruleStory, toRef } from './stats.js';
@@ -360,10 +360,16 @@ async function main() {
       console.error(c.red(error instanceof GitHubError ? error.message : `Couldn't reach GitHub: ${(error as Error).message}`));
       process.exit(1);
     }
-    reading.stop(`GitHub (${token.source === 'gh' ? 'gh login' : token.source}): ${github.commits.length.toLocaleString('en-US')} commits from @${github.login}${github.skippedRepos ? ` (skipped ${github.skippedRepos} less active repos)` : ''}.`);
+    const repoCount = `${github.repos} repo${github.repos === 1 ? '' : 's'} (${github.privateRepos} private)`;
+    reading.stop(`GitHub (${token.source === 'gh' ? 'gh login' : token.source}): ${github.commits.length.toLocaleString('en-US')} commits from @${github.login} in ${repoCount}${github.skippedRepos ? `, skipped ${github.skippedRepos} less active` : ''}.`);
     if (!identity.name) identity.name = github.name;
-    if (github.totals.privateContributions > 0)
-      console.error(fg(C.yellow, hiddenHint(github.totals.privateContributions, token.source, await tokenScopes(token.value))));
+    const hint = privateHint({
+      hidden: github.totals.privateContributions,
+      privateRepos: github.privateRepos,
+      source: token.source,
+      scopes: await tokenScopes(token.value),
+    });
+    if (hint) console.error(fg(C.yellow, hint));
   }
 
   const counting = spinner(`Counting objects in ${repos.length} repo${repos.length === 1 ? '' : 's'}…`);
