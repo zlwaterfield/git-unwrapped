@@ -21,22 +21,70 @@ npx git-unwrapped
   <img src="docs/images/demo.gif" alt="git unwrapped playing in a terminal: the commit count, a contribution heatmap, coding hours and languages" width="820">
 </p>
 
-## Quick start
+## Setup
 
-Run it inside any git repo:
+It works with no setup. GitHub and Claude are optional add-ons, and each needs one login.
+
+| Mode | What it reads | What you need | What you get |
+|---|---|---|---|
+| **[Local](#local)** (default) | Git repos on your disk | Nothing | The full story, page and cards |
+| **[+ GitHub](#github)** | Your GitHub account, cloned or not | `gh auth login` or a `GITHUB_TOKEN` | Repos you never cloned, plus your PRs, reviews and issues |
+| **[+ Claude](#claude)** | Your commit subjects, never code | An Anthropic API key | Named launches, a custom award and a recap of each quarter |
+
+Use any mix. For everything: set up Claude, then run `npx git-unwrapped --path ~/code --github`.
+
+### Local
 
 ```sh
-npx git-unwrapped
+npx git-unwrapped                  # inside a repo
+npx git-unwrapped --path ~/code    # every repo in a folder
 ```
 
 Press `→` or space for the next slide, `←` to go back, `o` to open your page and `q` to quit. Your page and cards are saved to `~/git-wrapped-<year>/`.
 
-To make it a git command, install it once:
+To make it a git command, install it once with `npm i -g git-unwrapped`, then run `git unwrapped`.
+
+### GitHub
 
 ```sh
-npm i -g git-unwrapped
-git unwrapped
+npx git-unwrapped --github
 ```
+
+Sign in one of two ways. git unwrapped uses whichever it finds and never stores the token.
+
+- **GitHub CLI (easiest):** run `gh auth login`. To include private and organization repos, also run `gh auth refresh -s repo,read:org`.
+- **A token:** set `GITHUB_TOKEN` (or `GH_TOKEN`) to a token that can read your repos, like a classic token with the `repo` and `read:org` scopes.
+
+If both are set, the token wins over your `gh` login.
+
+It reads your 40 most active repos this year. Add `--path ~/code` to combine them with your local repos; each commit counts once.
+
+**Private repos missing?** It tells you when GitHub hides some. The fix is usually one of these:
+
+- Unset `GITHUB_TOKEN` and `GH_TOKEN` so it uses your `gh` login, or give that token access to your private repos.
+- Run `gh auth refresh -s repo,read:org`.
+- Approve SSO for your organization when GitHub asks. If repos are still hidden, an org admin may need to allow the GitHub CLI.
+
+### Claude
+
+```sh
+npx git-unwrapped login    # paste a key from platform.claude.com/settings/keys
+npx git-unwrapped          # run it again
+```
+
+Or set `ANTHROPIC_API_KEY`. The first time you run it without a key, it also offers to set one up.
+
+Claude reads your commit subjects and writes your **top launches** (features with names a human would use), a **custom award** backed by commits it cites, a **recap of each quarter** and a gentle roast. Without a key, you still get the full built-in story.
+
+Before the first call, it shows exactly what it will send and what it will cost, then asks you to confirm. A run usually costs a few cents to about $0.30, billed to your Anthropic account. The result is cached, so re-running on the same commits is free.
+
+| Sent to Claude | Never sent |
+|---|---|
+| Commit subjects, dates and short hashes | Your code, diffs or file contents |
+| Repo and folder names | Commit message bodies |
+| Lines added and deleted | Anything at all, with `--no-ai` |
+
+The key is saved only on your machine, in `~/.config/git-wrapped/config.json`, readable only by you. Delete it with `npx git-unwrapped logout`, or skip Claude for one run with `--no-ai`.
 
 ## Pick what to wrap
 
@@ -77,30 +125,11 @@ Options combine, so `npx git-unwrapped --path ~/code --year 2025` works. [All op
 
 <sub>Every image here comes from a fictional developer. No real commits were embarrassed in the making of this README.</sub>
 
-## Let Claude write your story (optional)
-
-It works without AI. With your own Anthropic API key, Claude also reads your commit subjects and writes your **top launches** (features with names a human would use), a **custom award** backed by commits it cites, a **recap of each quarter** and a gentle roast.
-
-```sh
-npx git-unwrapped login    # paste a key from platform.claude.com/settings/keys
-npx git-unwrapped          # run it again
-```
-
-Before the first call, it shows exactly what it will send and what it will cost, then asks you to confirm. A run usually costs a few cents to about $0.30, billed to your Anthropic account. The result is cached, so re-runs are free.
-
-| Sent to Claude | Never sent |
-|---|---|
-| Commit subjects, dates and short hashes | Your code, diffs or file contents |
-| Repo and folder names | Commit message bodies |
-| Lines added and deleted | Anything at all, with `--no-ai` |
-
-The key is saved only on your machine, in `~/.config/git-wrapped/config.json` (`ANTHROPIC_API_KEY` works too). Delete it with `npx git-unwrapped logout`.
-
 ## Privacy
 
 - **Your commits stay on your machine.** It reads your history with `git log` and writes files to your disk.
 - **The page makes zero network requests.** Open it with Wi-Fi off.
-- **Only two things touch the network, and you turn both on:** Claude (above) and `--github`, which talks only to GitHub's API with your own login.
+- **Only two things touch the network, and you turn both on:** [Claude](#claude) and [`--github`](#github), which talks only to GitHub's API with your own login.
 - **Check for yourself.** It's [about 3,000 lines of TypeScript](src). The only network code is the Anthropic SDK and one GitHub API call in [`src/github.ts`](src/github.ts).
 
 ## All options
@@ -115,7 +144,7 @@ git unwrapped [options]      # after npm i -g git-unwrapped
 | Option | What it does |
 |---|---|
 | `--path <dir>` | Read every git repo under `<dir>`. Default: the repo you're in. |
-| `--github` | Also read your GitHub account: your 40 most active repos this year (cloned or not), plus PRs, reviews and issues. Uses your `gh` login or `GITHUB_TOKEN`, and never stores the token. |
+| `--github` | Also read your GitHub account: your 40 most active repos this year (cloned or not), plus PRs, reviews and issues. Needs your `gh` login or a `GITHUB_TOKEN` ([setup](#github)). |
 | `--author <who>` | Also count commits by this email or name. Repeat it to add more. |
 | `--all-branches` | Count commits on every branch, not just the checked-out one. |
 
@@ -127,7 +156,7 @@ git unwrapped [options]      # after npm i -g git-unwrapped
 | `--since <date>` | Start on this day, like `2026-03-01`. |
 | `--until <date>` | Stop after this day. Must be in the same year as `--since`. |
 
-**Claude**
+**Claude** ([setup](#claude))
 
 | Option | What it does |
 |---|---|
@@ -169,11 +198,7 @@ Every command printed on a slide or card works, so `git unwrapped --award` print
 
 **No commits found?** You probably committed under another email. git unwrapped matches your `git config user.name` and `user.email`. Add the others with `--author`, for example `--author you@work.com --author "Your Name"`. When nothing matches, it lists the top authors in the repo so you can spot yourself.
 
-**Private repos missing with `--github`?** It tells you when this happens. It's usually one of these:
-
-- a `GITHUB_TOKEN` in your shell is used instead of your `gh` login
-- your `gh` login is missing the `repo` scope: run `gh auth refresh -s repo,read:org`
-- your organization requires SSO approval for the GitHub CLI
+**Private repos missing with `--github`?** See [GitHub setup](#github) for the usual fixes.
 
 **On a squash-merge team?** Keep the default (the checked-out branch) so each merged PR counts once.
 
